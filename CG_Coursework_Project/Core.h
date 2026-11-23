@@ -65,6 +65,10 @@ public:
 
 	GPUFence graphicsQueueFence[2];
 
+	ID3D12DescriptorHeap* dsvHeap;
+	ID3D12Resource* dsv;
+	D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle;
+
 	Core(HWND hwnd, int width, int height) {
 		// Enumerate Adapters
 		IDXGIAdapter1* adapterf;
@@ -72,7 +76,7 @@ public:
 		IDXGIFactory6* factory = NULL;
 		CreateDXGIFactory(__uuidof(IDXGIFactory6), (void**)&factory);
 		int i = 0;
-		while (factory -> EnumAdapters1(i, &adapterf) != DXGI_ERROR_NOT_FOUND)
+		while (factory->EnumAdapters1(i, &adapterf) != DXGI_ERROR_NOT_FOUND)
 		{
 			adapters.push_back(adapterf);
 			i++;
@@ -84,7 +88,7 @@ public:
 		for (int i = 0; i < adapters.size(); i++)
 		{
 			DXGI_ADAPTER_DESC desc;
-			adapters[i] -> GetDesc(&desc);
+			adapters[i]->GetDesc(&desc);
 			if (desc.DedicatedVideoMemory > maxVideoMemory)
 			{
 				maxVideoMemory = desc.DedicatedVideoMemory;
@@ -133,7 +137,7 @@ public:
 			IID_PPV_ARGS(&graphicsCommandAllocator[1]));
 		device->CreateCommandList1(0, D3D12_COMMAND_LIST_TYPE_DIRECT, D3D12_COMMAND_LIST_FLAG_NONE,
 			IID_PPV_ARGS(&graphicsCommandList[1]));
-		
+
 		// Create heap
 		D3D12_DESCRIPTOR_HEAP_DESC renderTargetViewHeapDesc = {};
 		renderTargetViewHeapDesc.NumDescriptors = scDesc.BufferCount;
@@ -141,7 +145,7 @@ public:
 		device->CreateDescriptorHeap(&renderTargetViewHeapDesc, IID_PPV_ARGS(&backbufferHeap));
 
 		// Allocate memory for Backbuffer array
-		backbuffers = new ID3D12Resource* [scDesc.BufferCount];
+		backbuffers = new ID3D12Resource * [scDesc.BufferCount];
 
 		// Get backbuffers and create views on heap
 		D3D12_CPU_DESCRIPTOR_HANDLE renderTargetViewHandle = backbufferHeap->GetCPUDescriptorHandleForHeapStart();
@@ -159,6 +163,49 @@ public:
 		// Create Fences
 		graphicsQueueFence[0].create(device);
 		graphicsQueueFence[1].create(device);
+
+		// Create Descriptor Heap
+		D3D12_DESCRIPTOR_HEAP_DESC dsvHeapDesc;
+		memset(&dsvHeapDesc, 0, sizeof(D3D12_DESCRIPTOR_HEAP_DESC));
+		dsvHeapDesc.NumDescriptors = 1;
+		dsvHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
+		dsvHeapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_NONE;
+		device->CreateDescriptorHeap(&dsvHeapDesc, IID_PPV_ARGS(&dsvHeap));
+		dsvHandle = dsvHeap->GetCPUDescriptorHandleForHeapStart();
+
+		// Fill in structs (Depth Buffer)
+		D3D12_DEPTH_STENCIL_VIEW_DESC depthStencilDesc = {};
+		depthStencilDesc.Format = DXGI_FORMAT_D32_FLOAT;
+		depthStencilDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;
+		depthStencilDesc.Flags = D3D12_DSV_FLAG_NONE;
+		D3D12_CLEAR_VALUE depthClearValue = {};
+		depthClearValue.Format = DXGI_FORMAT_D32_FLOAT;
+		depthClearValue.DepthStencil.Depth = 1.0f;
+		depthClearValue.DepthStencil.Stencil = 0;
+
+		// Allocate Memory for depth buffers
+		D3D12_HEAP_PROPERTIES heapprops = {};
+		heapprops.Type = D3D12_HEAP_TYPE_DEFAULT;
+		heapprops.CreationNodeMask = 1;
+		heapprops.VisibleNodeMask = 1;
+
+		// Create Depth Buffer
+		D3D12_RESOURCE_DESC dsvDesc = {};
+		dsvDesc.Format = DXGI_FORMAT_D32_FLOAT;
+		dsvDesc.Width = width;
+		dsvDesc.Height = height;
+		dsvDesc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
+		dsvDesc.DepthOrArraySize = 1;
+		dsvDesc.MipLevels = 1;
+		dsvDesc.SampleDesc.Count = 1;
+		dsvDesc.SampleDesc.Quality = 0;
+		dsvDesc.Flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
+		dsvDesc.Layout = D3D12_TEXTURE_LAYOUT_UNKNOWN;
+
+		device->CreateCommittedResource(&heapprops, D3D12_HEAP_FLAG_NONE, &dsvDesc, 
+			D3D12_RESOURCE_STATE_DEPTH_WRITE, &depthClearValue, IID_PPV_ARGS(&dsv));
+
+		device->CreateDepthStencilView(dsv, &depthStencilDesc, dsvHandle);
 	}
 
 	void resetCommandList()
