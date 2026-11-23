@@ -69,6 +69,9 @@ public:
 	ID3D12Resource* dsv;
 	D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle;
 
+	D3D12_VIEWPORT viewport;
+	D3D12_RECT scissorRect;
+
 	Core(HWND hwnd, int width, int height) {
 		// Enumerate Adapters
 		IDXGIAdapter1* adapterf;
@@ -206,6 +209,20 @@ public:
 			D3D12_RESOURCE_STATE_DEPTH_WRITE, &depthClearValue, IID_PPV_ARGS(&dsv));
 
 		device->CreateDepthStencilView(dsv, &depthStencilDesc, dsvHandle);
+
+		// Define viewport 
+		viewport.TopLeftX = 0.0f;
+		viewport.TopLeftY = 0.0f;
+		viewport.Width = (float)width;
+		viewport.Height = (float)height;
+		viewport.MinDepth = 0.0f;
+		viewport.MaxDepth = 1.0f;
+
+		// Define scissor rect
+		scissorRect.left = 0;
+		scissorRect.top = 0;
+		scissorRect.right = width;
+		scissorRect.bottom = height;
 	}
 
 	void resetCommandList()
