@@ -11,10 +11,19 @@ public:
 	int width;
 	int height;
 
+	bool keys[256];
+	int mousex;
+	int mousey;
+	bool mouseButtons[3];
+
+	void updateMouse(int x, int y)
+	{
+		mousex = x;
+		mousey = y;
+	}
+
 	static LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-
 	Window(int window_width, int window_height, std::string window_name, int window_x = 0, int window_y = 0);
-
 	void processMessages();
 };
 

@@ -1,5 +1,8 @@
 #include "Window.h"
 
+#define WINDOW_GET_X_LPARAM( lp ) (( int )( short ) LOWORD( lp ))
+#define WINDOW_GET_Y_LPARAM( lp ) (( int )( short ) HIWORD( lp ))
+
 Window* window;
 
 LRESULT Window::WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
@@ -16,6 +19,33 @@ LRESULT Window::WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 	{
 		PostQuitMessage(0);
 		exit(0);
+		return 0;
+	}
+	case WM_KEYDOWN:
+	{
+		window -> keys[(unsigned int)wParam] = true;
+		return 0;
+	}
+	case WM_KEYUP:
+	{
+		window -> keys[(unsigned int)wParam] = false;
+		return 0;
+	}
+	case WM_LBUTTONDOWN:
+	{
+		window -> updateMouse(WINDOW_GET_X_LPARAM(lParam), WINDOW_GET_Y_LPARAM(lParam));
+		window -> mouseButtons[0] = true;
+		return 0;
+	}
+	case WM_LBUTTONUP:
+	{
+		window -> updateMouse(WINDOW_GET_X_LPARAM(lParam), WINDOW_GET_Y_LPARAM(lParam));
+		window -> mouseButtons[0] = false;
+		return 0;
+	}
+	case WM_MOUSEMOVE:
+	{
+		window -> updateMouse(WINDOW_GET_X_LPARAM(lParam), WINDOW_GET_Y_LPARAM(lParam));
 		return 0;
 	}
 	default:
