@@ -15,6 +15,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	{
 		core.beginFrame();
 		win.processMessages();
+		if (win.keys[VK_ESCAPE]) break;
 		core.finishFrame();
 	}
 	core.flushGraphicsQueue();
