@@ -272,4 +272,14 @@ public:
 		getCommandList()->ClearRenderTargetView(renderTargetViewHandle, color, 0, NULL);
 		getCommandList()->ClearDepthStencilView(dsvHandle, D3D12_CLEAR_FLAG_DEPTH, 1.0f, 0, 0, NULL);
 	}
+
+	void finishFrame()
+	{
+		unsigned int frameIndex = swapchain->GetCurrentBackBufferIndex();
+		Barrier::add(backbuffers[frameIndex], D3D12_RESOURCE_STATE_RENDER_TARGET,
+			D3D12_RESOURCE_STATE_PRESENT, getCommandList());
+		runCommandList();
+		graphicsQueueFence[frameIndex].signal(graphicsQueue);
+		swapchain->Present(1, 0);
+	}
 };
