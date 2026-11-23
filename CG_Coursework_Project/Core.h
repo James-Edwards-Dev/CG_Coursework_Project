@@ -1,0 +1,140 @@
+#pragma once
+
+#include <d3d12.h>
+#include <dxgi1_6.h>
+#include <d3dcompiler.h>
+#include <vector>
+#pragma comment (lib, "d3d12")
+#pragma comment (lib, "dxgi")
+#pragma comment (lib, "d3dcompiler.lib")
+
+class Core
+{
+public:
+	IDXGIAdapter1* adapter;
+
+	ID3D12Device5* device;
+	ID3D12CommandQueue* graphicsQueue;
+	ID3D12CommandQueue* copyQueue;
+	ID3D12CommandQueue* computeQueue;
+	IDXGISwapChain3* swapchain;
+
+	ID3D12CommandAllocator* graphicsCommandAllocator[2];
+	ID3D12GraphicsCommandList4* graphicsCommandList[2];
+
+	ID3D12DescriptorHeap* backbufferHeap;
+	ID3D12Resource** backbuffers;
+
+	Core(HWND hwnd, int width, int height) {
+		// Enumerate Adapters
+		IDXGIAdapter1* adapterf;
+		std::vector <IDXGIAdapter1*> adapters;
+		IDXGIFactory6* factory = NULL;
+		CreateDXGIFactory(__uuidof(IDXGIFactory6), (void**)&factory);
+		int i = 0;
+		while (factory -> EnumAdapters1(i, &adapterf) != DXGI_ERROR_NOT_FOUND)
+		{
+			adapters.push_back(adapterf);
+			i++;
+		}
+
+		// Finding best video adapter
+		long long maxVideoMemory = 0;
+		int useAdapterIndex = 0;
+		for (int i = 0; i < adapters.size(); i++)
+		{
+			DXGI_ADAPTER_DESC desc;
+			adapters[i] -> GetDesc(&desc);
+			if (desc.DedicatedVideoMemory > maxVideoMemory)
+			{
+				maxVideoMemory = desc.DedicatedVideoMemory;
+				useAdapterIndex = i;
+			}
+		}
+		adapter = adapters[useAdapterIndex];
+
+		// Create DX12 Device
+		D3D12CreateDevice(adapter, D3D_FEATURE_LEVEL_12_1, IID_PPV_ARGS(&device));
+
+		// Create Command Queues
+		D3D12_COMMAND_QUEUE_DESC graphicsQueueDesc = {};
+		graphicsQueueDesc.Type = D3D12_COMMAND_LIST_TYPE_DIRECT;
+		device->CreateCommandQueue(&graphicsQueueDesc, IID_PPV_ARGS(&graphicsQueue));
+		D3D12_COMMAND_QUEUE_DESC copyQueueDesc = {};
+		copyQueueDesc.Type = D3D12_COMMAND_LIST_TYPE_COPY;
+		device->CreateCommandQueue(&copyQueueDesc, IID_PPV_ARGS(&copyQueue));
+		D3D12_COMMAND_QUEUE_DESC computeQueueDesc = {};
+		computeQueueDesc.Type = D3D12_COMMAND_LIST_TYPE_COMPUTE;
+		device->CreateCommandQueue(&computeQueueDesc, IID_PPV_ARGS(&computeQueue));
+
+		// Structure describing SwapChain
+		DXGI_SWAP_CHAIN_DESC1 scDesc = {};
+		scDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM;
+		scDesc.Width = width;
+		scDesc.Height = height;
+		scDesc.SampleDesc.Count = 1; // MSAA here
+		scDesc.SampleDesc.Quality = 0;
+		scDesc.BufferCount = 2;
+		scDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
+
+		// Creating the SwapChain
+		IDXGISwapChain1* swapChain1;
+		factory->CreateSwapChainForHwnd(graphicsQueue, hwnd, &scDesc, NULL, NULL, &swapChain1);
+		swapChain1->QueryInterface(&swapchain);
+		swapChain1->Release();
+		factory->Release();
+
+		// Create Command Allocators and Command Lists
+		device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT,
+			IID_PPV_ARGS(&graphicsCommandAllocator[0]));
+		device->CreateCommandList1(0, D3D12_COMMAND_LIST_TYPE_DIRECT, D3D12_COMMAND_LIST_FLAG_NONE,
+			IID_PPV_ARGS(&graphicsCommandList[0]));
+		device->CreateCommandAllocator(D3D12_COMMAND_LIST_TYPE_DIRECT,
+			IID_PPV_ARGS(&graphicsCommandAllocator[1]));
+		device->CreateCommandList1(0, D3D12_COMMAND_LIST_TYPE_DIRECT, D3D12_COMMAND_LIST_FLAG_NONE,
+			IID_PPV_ARGS(&graphicsCommandList[1]));
+		
+		// Create heap
+		D3D12_DESCRIPTOR_HEAP_DESC renderTargetViewHeapDesc = {};
+		renderTargetViewHeapDesc.NumDescriptors = scDesc.BufferCount;
+		renderTargetViewHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
+		device->CreateDescriptorHeap(&renderTargetViewHeapDesc, IID_PPV_ARGS(&backbufferHeap));
+
+		// Allocate memory for Backbuffer array
+		backbuffers = new ID3D12Resource* [scDesc.BufferCount];
+
+		// Get backbuffers and create views on heap
+		D3D12_CPU_DESCRIPTOR_HANDLE renderTargetViewHandle = backbufferHeap->GetCPUDescriptorHandleForHeapStart();
+		unsigned int renderTargetViewDescriptorSize = device->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
+		for (unsigned int i = 0; i < 2; i++)
+		{
+			swapchain->GetBuffer(i, IID_PPV_ARGS(&backbuffers[i]));
+			D3D12_RENDER_TARGET_VIEW_DESC rtvDesc = {};
+			rtvDesc.Format = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+			rtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
+			device->CreateRenderTargetView(backbuffers[i], &rtvDesc, renderTargetViewHandle);
+			renderTargetViewHandle.ptr += renderTargetViewDescriptorSize;
+		}
+	}
+
+	void resetCommandList()
+	{
+		unsigned int frameIndex = swapchain->GetCurrentBackBufferIndex();
+		graphicsCommandAllocator[frameIndex]->Reset();
+		graphicsCommandList[frameIndex]->Reset(graphicsCommandAllocator[frameIndex], NULL);
+	}
+
+	ID3D12GraphicsCommandList4* getCommandList()
+	{
+		unsigned int frameIndex = swapchain->GetCurrentBackBufferIndex();
+		return graphicsCommandList[frameIndex];
+	}
+
+	void runCommandList()
+	{
+		getCommandList()->Close();
+		ID3D12CommandList* lists[] = { getCommandList() };
+		graphicsQueue->ExecuteCommandLists(1, lists);
+	}
+};
+
