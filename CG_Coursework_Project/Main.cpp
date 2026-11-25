@@ -6,6 +6,7 @@
 #include "Vectors.h"
 #include "Colours.h"
 #include "Core.h"
+#include "PSOManager.h"
 
 extern "C" {
 	_declspec (dllexport) DWORD NvOptimusEnablement = 0x00000001;
@@ -91,15 +92,19 @@ std::string read_file(std::string filename) {
 }
 
 class PrimativeShader { 
+public:
 	ID3DBlob* vertexShader;
 	ID3DBlob* pixelShader;
 
+	ScreenPrimative prim;
+	PSOManager psos;
+
 	std::string vertexShaderStr;
 	std::string pixelShaderStr;
-public:
-	PrimativeShader() {
-		vertexShaderStr = read_file("VertexShader.hlsl");
-		pixelShaderStr = read_file("PixelShader.hlsl");
+
+	PrimativeShader(Core* core) : prim(ScreenPrimative(core)){
+		vertexShaderStr = read_file("./VertexShader.hlsl");
+		pixelShaderStr = read_file("./PixelShader.hlsl");
 
 		ID3DBlob* status;
 		HRESULT hr = D3DCompile(vertexShaderStr.c_str(), strlen(vertexShaderStr.c_str()), NULL,
@@ -115,6 +120,14 @@ public:
 		if (FAILED(hr)) {
 			MessageBoxA(NULL, (char*)status->GetBufferPointer(), "Pixel shader compilation failed", 0);
 		}
+
+		psos.createPSO(core, "Triangle", vertexShader, pixelShader, prim.inputLayoutDesc);
+	}
+
+	void Draw(Core* core) {
+		core->beginRenderPass();
+		psos.bind(core, "Triangle");
+		prim.draw(core);
 	}
 };
 
