@@ -23,6 +23,7 @@ void PSOManager::createPSO(Core* core, std::string name, ID3DBlob* vs, ID3DBlob*
 	rasterDesc.AntialiasedLineEnable = FALSE;
 	rasterDesc.ForcedSampleCount = 0;
 	rasterDesc.ConservativeRaster = D3D12_CONSERVATIVE_RASTERIZATION_MODE_OFF;
+	desc.RasterizerState = rasterDesc;
 
 	// Depth Stencil State
 	// Configuring the depth buffer
@@ -32,4 +33,39 @@ void PSOManager::createPSO(Core* core, std::string name, ID3DBlob* vs, ID3DBlob*
 	depthStencilDesc.DepthFunc = D3D12_COMPARISON_FUNC_LESS;
 	depthStencilDesc.StencilEnable = FALSE;
 	desc.DepthStencilState = depthStencilDesc;
+
+	// Blending State
+	D3D12_BLEND_DESC blendDesc = {};
+	blendDesc.AlphaToCoverageEnable = FALSE;
+	blendDesc.IndependentBlendEnable = FALSE;
+	const D3D12_RENDER_TARGET_BLEND_DESC defaultRenderTargetBlend = {
+	FALSE , FALSE ,
+	D3D12_BLEND_ONE , D3D12_BLEND_ZERO , D3D12_BLEND_OP_ADD ,
+	D3D12_BLEND_ONE , D3D12_BLEND_ZERO , D3D12_BLEND_OP_ADD ,
+	D3D12_LOGIC_OP_NOOP ,
+	D3D12_COLOR_WRITE_ENABLE_ALL
+	};
+	for (int i = 0; i < D3D12_SIMULTANEOUS_RENDER_TARGET_COUNT; i++)
+	{
+		blendDesc.RenderTarget[i] = defaultRenderTargetBlend;
+	}
+	desc.BlendState = blendDesc;
+
+	// Render Target State
+	desc.SampleMask = UINT_MAX;
+	desc.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+	desc.NumRenderTargets = 1;
+	desc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;
+	desc.DSVFormat = DXGI_FORMAT_D32_FLOAT;
+	desc.SampleDesc.Count = 1;
+
+	ID3D12PipelineState* pso;
+	HRESULT hr = core->device->CreateGraphicsPipelineState(&desc, IID_PPV_ARGS(&pso));
+
+	psos.insert ({ name, pso });
+}
+
+void PSOManager::bind(Core* core, std::string name)
+{
+	core->getCommandList()->SetPipelineState(psos[name]);
 }
