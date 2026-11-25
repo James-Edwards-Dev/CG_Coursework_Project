@@ -1,4 +1,7 @@
 #include <Windows.h>
+#include <fstream>
+#include <sstream>
+
 #include "Window.h"
 #include "Vectors.h"
 #include "Colours.h"
@@ -87,12 +90,41 @@ std::string read_file(std::string filename) {
 	return buffer.str();
 }
 
+class PrimativeShader { 
+	ID3DBlob* vertexShader;
+	ID3DBlob* pixelShader;
+
+	std::string vertexShaderStr;
+	std::string pixelShaderStr;
+public:
+	PrimativeShader() {
+		vertexShaderStr = read_file("VertexShader.hlsl");
+		pixelShaderStr = read_file("PixelShader.hlsl");
+
+		ID3DBlob* status;
+		HRESULT hr = D3DCompile(vertexShaderStr.c_str(), strlen(vertexShaderStr.c_str()), NULL,
+			NULL, NULL, "VS", "vs_5_0", 0, 0, &vertexShader, &status);
+
+		if (FAILED(hr)){
+			MessageBoxA(NULL, (char*)status->GetBufferPointer(), "Vertex shader compilation failed", 0);
+		}
+
+		hr = D3DCompile(pixelShaderStr.c_str(), strlen(pixelShaderStr.c_str()), NULL, NULL,
+			NULL, "PS", "ps_5_0", 0, 0, &pixelShader, &status);
+
+		if (FAILED(hr)) {
+			MessageBoxA(NULL, (char*)status->GetBufferPointer(), "Pixel shader compilation failed", 0);
+		}
+	}
 };
 
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nCmdShow) 
 {
 	Window win(1024, 1024, "My Window");
 	Core core(win.hwnd, win.width, win.height);
+
+	ScreenPrimative tri(&core);
+	PrimativeShader shader;
 
 	while (true)
 	{
