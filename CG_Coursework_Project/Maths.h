@@ -1,0 +1,288 @@
+#pragma once
+
+#define _USE_MATH_DEFINES
+#include <cmath>
+#include <iostream>
+#include "Vectors.h"
+
+template <typename T>
+static T lerp(const T a, const T b, float t)
+{
+	return a * (1.0f - t) + (b * t);
+}
+
+class SphericalCoords 
+{
+public:
+	union {
+		float sc{ 3 };
+		struct { float theta, phi, radius;  };
+	};
+	SphericalCoords(Vec3 vector) {
+		radius = vector.length();
+		theta = acos(vector.z / radius);
+		phi = atan(vector.y / vector.x);
+	}
+};
+
+class Matrix
+{
+public:
+	union
+	{
+		float a[4][4];
+		float m[16];
+	};
+
+	Matrix() {
+		memset(m, 0, sizeof(m));
+		a[0][0] = 1;
+		a[1][1] = 1;
+		a[2][2] = 1;
+		a[3][3] = 1;
+	}
+
+	float& operator[] (int index)
+	{
+		return m[index];
+	}
+
+	Vec4 mul(const Vec4& v)
+	{
+		return Vec4(
+			(v.x * m[0] + v.y * m[1] + v.z * m[2] + v.w * m[3]),
+			(v.x * m[4] + v.y * m[5] + v.z * m[6] + v.w * m[7]),
+			(v.x * m[8] + v.y * m[9] + v.z * m[10] + v.w * m[11]),
+			(v.x * m[12] + v.y * m[13] + v.z * m[14] + v.w * m[15]));
+	}
+
+	Vec3 mulPoint(const Vec3& v)
+	{
+		Vec3 v1 = Vec3(
+			(v.x * m[0] + v.y * m[1] + v.z * m[2]) + m[3],
+			(v.x * m[4] + v.y * m[5] + v.z * m[6]) + m[7],
+			(v.x * m[8] + v.y * m[9] + v.z * m[10]) + m[11]);
+	}
+	Vec3 mulVec(const Vec3& v)
+	{
+		return Vec3(
+			(v.x * m[0] + v.y * m[1] + v.z * m[2]),
+			(v.x * m[4] + v.y * m[5] + v.z * m[6]),
+			(v.x * m[8] + v.y * m[9] + v.z * m[10]));
+	}
+
+	Matrix translation(float x, float y, float z)
+	{
+		Matrix matrix;
+		matrix.a[0][0] = 1;
+		matrix.a[1][1] = 1;
+		matrix.a[2][2] = 1;
+		matrix.a[3][3] = 1;
+		return matrix;
+	}
+	Matrix rotation_x(float angle) {
+		Matrix matrix;
+		matrix.a[1][1] = cos(angle);
+		matrix.a[1][2] = -sin(angle);
+		matrix.a[2][1] = sin(angle);
+		matrix.a[2][2] = cos(angle);
+		return matrix;
+	}
+	//Matrix projection_matrix(const Camera& camera) const {
+	//	Matrix p;
+	//	p.a[0][0] = 1 / (camera.get_aspect() * tan(camera.fov / 2));
+	//	p.a[1][1] = 1 / tan(camera.fov / 2);
+	//	p.a[2][2] = camera.f / (camera.n - camera.f);
+	//	p.a[2][3] = (-camera.f * camera.n) / (camera.n - camera.f);
+	//	p.a[3][2] = 1;
+	//	p.a[3][3] = 0;
+	//	return p;
+	//}
+	Matrix look_at_matrix(const Vec3& from, const Vec3& to, const Vec3& up) const {
+		Vec3 distance = (to - from).absolute();
+		Vec3 direction = (to - from) / distance;
+		Vec3 right = up * direction;
+
+		Matrix matrix;
+		matrix.a[0][0] = right.x;
+		matrix.a[1][0] = right.y;
+		matrix.a[2][0] = right.z;
+		matrix.a[0][1] = up.x;
+		matrix.a[1][1] = up.y;
+		matrix.a[2][1] = up.z;
+		matrix.a[0][2] = direction.x;
+		matrix.a[1][2] = direction.y;
+		matrix.a[2][2] = direction.z;
+
+		matrix.a[3][0] = -dot(from, right);
+		matrix.a[3][1] = -dot(from, up);
+		matrix.a[3][2] = -dot(from, direction);
+		return matrix;
+	}
+	Matrix mul(const Matrix& matrix) const
+	{
+		Matrix ret;
+		ret.m[0] = m[0] * matrix.m[0] + m[1] * matrix.m[4] + m[2] * matrix.m[8] + m[3] * matrix.m[12];
+		ret.m[1] = m[0] * matrix.m[1] + m[1] * matrix.m[5] + m[2] * matrix.m[9] + m[3] * matrix.m[13];
+		ret.m[2] = m[0] * matrix.m[2] + m[1] * matrix.m[6] + m[2] * matrix.m[10] + m[3] * matrix.m[14];
+		ret.m[3] = m[0] * matrix.m[3] + m[1] * matrix.m[7] + m[2] * matrix.m[11] + m[3] * matrix.m[15];
+		ret.m[4] = m[4] * matrix.m[0] + m[5] * matrix.m[4] + m[6] * matrix.m[8] + m[7] * matrix.m[12];
+		ret.m[5] = m[4] * matrix.m[1] + m[5] * matrix.m[5] + m[6] * matrix.m[9] + m[7] * matrix.m[13];
+		ret.m[6] = m[4] * matrix.m[2] + m[5] * matrix.m[6] + m[6] * matrix.m[10] + m[7] * matrix.m[14];
+		ret.m[7] = m[4] * matrix.m[3] + m[5] * matrix.m[7] + m[6] * matrix.m[11] + m[7] * matrix.m[15];
+		ret.m[8] = m[8] * matrix.m[0] + m[9] * matrix.m[4] + m[10] * matrix.m[8] + m[11] * matrix.m[12];
+		ret.m[9] = m[8] * matrix.m[1] + m[9] * matrix.m[5] + m[10] * matrix.m[9] + m[11] * matrix.m[13];
+		ret.m[10] = m[8] * matrix.m[2] + m[9] * matrix.m[6] + m[10] * matrix.m[10] + m[11] * matrix.m[14];
+		ret.m[11] = m[8] * matrix.m[3] + m[9] * matrix.m[7] + m[10] * matrix.m[11] + m[11] * matrix.m[15];
+		ret.m[12] = m[12] * matrix.m[0] + m[13] * matrix.m[4] + m[14] * matrix.m[8] + m[15] * matrix.m[12];
+		ret.m[13] = m[12] * matrix.m[1] + m[13] * matrix.m[5] + m[14] * matrix.m[9] + m[15] * matrix.m[13];
+		ret.m[14] = m[12] * matrix.m[2] + m[13] * matrix.m[6] + m[14] * matrix.m[10] + m[15] * matrix.m[14];
+		ret.m[15] = m[12] * matrix.m[3] + m[13] * matrix.m[7] + m[14] * matrix.m[11] + m[15] * matrix.m[15];
+		return ret;
+	}
+
+	Matrix operator*(const Matrix& matrix) {
+		return mul(matrix);
+	}
+	void transpose() {
+		Matrix matrix;
+		matrix.m[0] = a[0][0];
+		matrix.m[1] = a[1][0];
+		matrix.m[2] = a[2][0];
+		matrix.m[3] = a[3][0];
+		matrix.m[4] = a[0][1];
+		matrix.m[5] = a[1][1];
+		matrix.m[6] = a[2][1];
+		matrix.m[7] = a[3][1];
+		matrix.m[8] = a[0][2];
+		matrix.m[9] = a[1][2];
+		matrix.m[10] = a[2][2];
+		matrix.m[11] = a[3][2];
+		matrix.m[12] = a[0][3];
+		matrix.m[13] = a[1][3];
+		matrix.m[14] = a[2][3];
+		matrix.m[15] = a[3][3];
+
+		m[0] = matrix.m[0];
+		m[1] = matrix.m[1];
+		m[2] = matrix.m[2];
+		m[3] = matrix.m[3];
+		m[4] = matrix.m[4];
+		m[5] = matrix.m[5];
+		m[6] = matrix.m[6];
+		m[7] = matrix.m[7];
+		m[8] = matrix.m[8];
+		m[9] = matrix.m[9];
+		m[10] = matrix.m[10];
+		m[11] = matrix.m[11];
+		m[12] = matrix.m[12];
+		m[13] = matrix.m[13];
+		m[14] = matrix.m[14];
+		m[15] = matrix.m[15];
+	}
+
+	Matrix invert()
+	{
+		Matrix inv;
+		inv[0] = m[5] * m[10] * m[15] - m[5] * m[11] * m[14] - m[9] * m[6] * m[15] + m[9] * m[7] * m[14] + m[13] * m[6] * m[11] - m[13] * m[7] * m[10];
+		inv[4] = -m[4] * m[10] * m[15] + m[4] * m[11] * m[14] + m[8] * m[6] * m[15] - m[8] * m[7] * m[14] - m[12] * m[6] * m[11] + m[12] * m[7] * m[10];
+		inv[8] = m[4] * m[9] * m[15] - m[4] * m[11] * m[13] - m[8] * m[5] * m[15] + m[8] * m[7] * m[13] + m[12] * m[5] * m[11] - m[12] * m[7] * m[9];
+		inv[12] = -m[4] * m[9] * m[14] + m[4] * m[10] * m[13] + m[8] * m[5] * m[14] - m[8] * m[6] * m[13] - m[12] * m[5] * m[10] + m[12] * m[6] * m[9];
+		inv[1] = -m[1] * m[10] * m[15] + m[1] * m[11] * m[14] + m[9] * m[2] * m[15] - m[9] * m[3] * m[14] - m[13] * m[2] * m[11] + m[13] * m[3] * m[10];
+		inv[5] = m[0] * m[10] * m[15] - m[0] * m[11] * m[14] - m[8] * m[2] * m[15] + m[8] * m[3] * m[14] + m[12] * m[2] * m[11] - m[12] * m[3] * m[10];
+		inv[9] = -m[0] * m[9] * m[15] + m[0] * m[11] * m[13] + m[8] * m[1] * m[15] - m[8] * m[3] * m[13] - m[12] * m[1] * m[11] + m[12] * m[3] * m[9];
+		inv[13] = m[0] * m[9] * m[14] - m[0] * m[10] * m[13] - m[8] * m[1] * m[14] + m[8] * m[2] * m[13] + m[12] * m[1] * m[10] - m[12] * m[2] * m[9];
+		inv[2] = m[1] * m[6] * m[15] - m[1] * m[7] * m[14] - m[5] * m[2] * m[15] + m[5] * m[3] * m[14] + m[13] * m[2] * m[7] - m[13] * m[3] * m[6];
+		inv[6] = -m[0] * m[6] * m[15] + m[0] * m[7] * m[14] + m[4] * m[2] * m[15] - m[4] * m[3] * m[14] - m[12] * m[2] * m[7] + m[12] * m[3] * m[6];
+		inv[10] = m[0] * m[5] * m[15] - m[0] * m[7] * m[13] - m[4] * m[1] * m[15] + m[4] * m[3] * m[13] + m[12] * m[1] * m[7] - m[12] * m[3] * m[5];
+		inv[14] = -m[0] * m[5] * m[14] + m[0] * m[6] * m[13] + m[4] * m[1] * m[14] - m[4] * m[2] * m[13] - m[12] * m[1] * m[6] + m[12] * m[2] * m[5];
+		inv[3] = -m[1] * m[6] * m[11] + m[1] * m[7] * m[10] + m[5] * m[2] * m[11] - m[5] * m[3] * m[10] - m[9] * m[2] * m[7] + m[9] * m[3] * m[6];
+		inv[7] = m[0] * m[6] * m[11] - m[0] * m[7] * m[10] - m[4] * m[2] * m[11] + m[4] * m[3] * m[10] + m[8] * m[2] * m[7] - m[8] * m[3] * m[6];
+		inv[11] = -m[0] * m[5] * m[11] + m[0] * m[7] * m[9] + m[4] * m[1] * m[11] - m[4] * m[3] * m[9] - m[8] * m[1] * m[7] + m[8] * m[3] * m[5];
+		inv[15] = m[0] * m[5] * m[10] - m[0] * m[6] * m[9] - m[4] * m[1] * m[10] + m[4] * m[2] * m[9] + m[8] * m[1] * m[6] - m[8] * m[2] * m[5];
+		float det = m[0] * inv[0] + m[1] * inv[4] + m[2] * inv[8] + m[3] * inv[12];
+		if (det == 0) {
+			// Handle this case
+		}
+		det = 1.0 / det;
+		for (int i = 0; i < 16; i++) {
+			inv[i] = inv[i] * det;
+		}
+		return inv;
+	}
+};
+class Quaternion {
+public:
+	union
+	{
+		float q[4];
+		struct { float a, b, c, d; };
+	};
+	Quaternion() : a(0), b(0), c(0), d(0) {}
+	Quaternion(float a, float b, float c, float d) {
+		this->a = a;
+		this->b = b;
+		this->c = c;
+		this->d = d;
+	}
+	Quaternion operator +(const Quaternion& other) const {
+		Quaternion result;
+		result.a = a + other.a;
+		result.b = b + other.b;
+		result.c = c + other.c;
+		result.d = d + other.d;
+		return result;
+	}
+	Quaternion operator *(const Quaternion& other) const {
+		Quaternion result;
+		result.d = d * other.d - a * other.a - b * other.b - c * other.c;
+		result.a = d * other.a + a * other.d + b * other.c - c * other.b;
+		result.b = d * other.b - a * other.c + b * other.d + c * other.a;
+		result.c = d * other.c + a * other.b - b * other.a + c * other.d;
+		return result;
+	}
+	Quaternion& operator *=(const Quaternion& other) {
+		*this = *this * other;
+		return *this;
+	}
+	Quaternion operator *(const float& scalar) const {
+		Quaternion result;
+		result.a = a * scalar;
+		result.b = b * scalar;
+		result.c = c * scalar;
+		result.d = d * scalar;
+		return result;
+	}
+	Quaternion operator - () const
+	{
+		return Quaternion(-q[0], -q[1], -q[2], -q[3]);
+	}
+	float dot(const Quaternion& other) const {
+		return d * other.d + a * other.a + b * other.b + c * other.c;
+	}
+	float magnitude() const {
+		return sqrt(d * d + a * a + b * b + c * c);
+	}
+	float angle_between(const Quaternion& other) const {
+		return acos(dot(other));
+	}
+	Quaternion slerp(Quaternion other, float t) const {
+		if (dot(other) < 0.0f) {
+			other = -other;
+		}
+
+		float theta = angle_between(other);
+		return *this * (sin(theta * (1 - t)) / sin(theta)) + other * (sin(theta * t) / sin(theta));
+	}
+	Matrix toMatrix() {
+		float aa = a * a, ab = a * b, ac = a * c;
+		float bb = b * b, bc = b * c, cc = c * c;
+		float da = d * a, db = d * b, dc = d * c;
+		Matrix m;
+		m[0] = 1 - 2 * (bb + cc); m[1] = 2 * (ab - dc); m[2] = 2 * (ac + db); m[3] = 0;
+		m[4] = 2 * (ab + dc); m[5] = 1 - 2 * (aa + cc); m[6] = 2 * (bc - da); m[7] = 0;
+		m[8] = 2 * (ac - db); m[9] = 2 * (bc + da); m[10] = 1 - 2 * (aa + bb); m[11] = 0;
+		m[12] = m[13] = m[14] = 0; m[15] = 1;
+		return m;
+	}
+};
