@@ -72,6 +72,8 @@ public:
 	D3D12_VIEWPORT viewport;
 	D3D12_RECT scissorRect;
 
+	ID3D12RootSignature* rootSignature;
+
 	Core(HWND hwnd, int width, int height) {
 		// Enumerate Adapters
 		IDXGIAdapter1* adapterf;
@@ -223,6 +225,15 @@ public:
 		scissorRect.top = 0;
 		scissorRect.right = width;
 		scissorRect.bottom = height;
+
+		// Create Root Signature
+		D3D12_ROOT_SIGNATURE_DESC desc = {};
+		desc.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
+		ID3DBlob* serialized;
+		ID3DBlob* error;
+		D3D12SerializeRootSignature(&desc, D3D_ROOT_SIGNATURE_VERSION_1, &serialized, &error);
+		device->CreateRootSignature(0, serialized->GetBufferPointer(), serialized->GetBufferSize(), IID_PPV_ARGS(&rootSignature));
+		serialized->Release();
 	}
 
 	void resetCommandList()
