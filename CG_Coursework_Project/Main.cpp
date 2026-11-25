@@ -129,8 +129,11 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	while (true)
 	{
 		core.beginFrame();
+		core.beginRenderPass();
+
 		win.processMessages();
 		if (win.keys[VK_ESCAPE]) break;
+
 		core.finishFrame();
 	}
 	core.flushGraphicsQueue();

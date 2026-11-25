@@ -343,4 +343,11 @@ public:
 		flushGraphicsQueue();
 		uploadBuffer->Release();
 	}
+
+	void beginRenderPass()
+	{
+		getCommandList()->RSSetViewports(1, &viewport);
+		getCommandList()->RSSetScissorRects(1, &scissorRect);
+		getCommandList()->SetGraphicsRootSignature(rootSignature);
+	}
 };
