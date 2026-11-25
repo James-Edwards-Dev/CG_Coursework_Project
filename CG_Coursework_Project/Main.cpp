@@ -1,10 +1,18 @@
 #include <Windows.h>
 #include "Window.h"
+#include "Vectors.h"
+#include "Colours.h"
 #include "Core.h"
 
 extern "C" {
 	_declspec (dllexport) DWORD NvOptimusEnablement = 0x00000001;
 }
+
+struct PRIM_VERTEX
+{
+	Vec3 position;
+	Colour colour;	
+};
 
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nCmdShow) 
 {
