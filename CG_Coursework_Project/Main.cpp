@@ -136,13 +136,14 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	Window win(1024, 1024, "My Window");
 	Core core(win.hwnd, win.width, win.height);
 
-	ScreenPrimative tri(&core);
-	PrimativeShader shader;
+	PrimativeShader shader(&core);
+
 
 	while (true)
 	{
 		core.beginFrame();
-		core.beginRenderPass();
+
+		shader.Draw(&core);
 
 		win.processMessages();
 		if (win.keys[VK_ESCAPE]) break;
