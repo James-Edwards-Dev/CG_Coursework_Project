@@ -14,7 +14,7 @@ struct PRIM_VERTEX
 	Colour colour;	
 };
 
-class ScreenSpaceTriangle {
+class ScreenPrimative {
 public:
 	ID3D12Resource* vertexBuffer;
 	D3D12_VERTEX_BUFFER_VIEW vbView;
@@ -22,7 +22,7 @@ public:
 	D3D12_INPUT_ELEMENT_DESC inputLayout[2];
 	D3D12_INPUT_LAYOUT_DESC inputLayoutDesc;
 
-	ScreenSpaceTriangle(Core* core) {
+	ScreenPrimative(Core* core) {
 		PRIM_VERTEX vertices[3];
 		vertices[0].position = Vec3(0, 1.0f, 0);
 		vertices[0].colour = Colour(0, 1.0f, 0, 1.f);
@@ -72,6 +72,21 @@ public:
 		inputLayoutDesc.NumElements = 2;
 		inputLayoutDesc.pInputElementDescs = inputLayout;
 	}
+	void draw(Core* core) 
+	{
+		core->getCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+		core->getCommandList()->IASetVertexBuffers(0, 1, &vbView);
+		core->getCommandList()->DrawInstanced(3, 1, 0, 0);
+	}
+};
+
+std::string read_file(std::string filename) {
+	std::ifstream file(filename);
+	std::stringstream buffer;
+	buffer << file.rdbuf();
+	return buffer.str();
+}
+
 };
 
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nCmdShow) 
