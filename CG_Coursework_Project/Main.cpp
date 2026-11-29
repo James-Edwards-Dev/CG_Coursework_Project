@@ -15,17 +15,6 @@ extern "C" {
 	_declspec (dllexport) DWORD NvOptimusEnablement = 0x00000001;
 }
 
-struct alignas (16) ConstantBuffer1
-{
-	float time;
-};
-struct alignas (16) ConstantBuffer2
-{
-	float time;
-	float padding[3];
-	Vec4 lights[4];
-};
-
 struct PRIM_VERTEX
 {
 	Vec3 position;
@@ -116,9 +105,10 @@ public:
 	std::string vertexShaderStr;
 	std::string pixelShaderStr;
 
-	ConstantBuffer constantBuffer;
+	std::vector<ConstantBuffer> vsConstantBuffers;
+	std::vector<ConstantBuffer> psConstantBuffers;
 
-	PrimativeShader(Core* core) : prim(ScreenPrimative(core)), constantBuffer(core, sizeof(ConstantBuffer1)) {
+	PrimativeShader(Core* core) : prim(ScreenPrimative(core)) {
 		vertexShaderStr = read_file("./VertexShader.hlsl");
 		pixelShaderStr = read_file("./PixelShader.hlsl");
 
@@ -137,16 +127,63 @@ public:
 			MessageBoxA(NULL, (char*)status->GetBufferPointer(), "Pixel shader compilation failed", 0);
 		}
 
+		reflectShader(core, vertexShader, vsConstantBuffers);
+		reflectShader(core, pixelShader, psConstantBuffers);
+
 		psos.createPSO(core, "Triangle", vertexShader, pixelShader, prim.inputLayoutDesc);
 	}
 
-	void Draw(Core* core, ConstantBuffer2 *cb) {
+	void reflectShader(Core* core, ID3DBlob* shader, std::vector<ConstantBuffer>& constantBuffers) 
+	{
+		ID3D12ShaderReflection* reflection;
+		D3DReflect(shader->GetBufferPointer(), shader->GetBufferSize(), IID_PPV_ARGS(&reflection));
+		D3D12_SHADER_DESC desc;
+		reflection->GetDesc(&desc);
+
+		for (int i = 0; i < desc.ConstantBuffers; i++) {
+			ConstantBuffer buffer;
+			ID3D12ShaderReflectionConstantBuffer* constantBuffer = reflection->GetConstantBufferByIndex(i);
+			D3D12_SHADER_BUFFER_DESC cbDesc;
+			constantBuffer->GetDesc(&cbDesc);
+			buffer.name = cbDesc.Name;
+			unsigned int totalSize = 0;
+
+			for (int j = 0; j < cbDesc.Variables; j++) {
+				ID3D12ShaderReflectionVariable* var = constantBuffer->GetVariableByIndex(j);
+				D3D12_SHADER_VARIABLE_DESC vDesc;
+				var->GetDesc(&vDesc);
+				ConstantBufferVariable bufferVariable;
+				bufferVariable.offset = vDesc.StartOffset;
+				bufferVariable.size = vDesc.Size;
+				buffer.constantBufferData.insert({ vDesc.Name , bufferVariable });
+				totalSize += bufferVariable.size;
+			}
+			buffer.init(core, totalSize);
+			constantBuffers.push_back(buffer);
+		}
+	}
+
+	void apply(Core* core)
+	{
+		for (int i = 0; i < vsConstantBuffers.size(); i++)
+		{
+			core->getCommandList()->SetGraphicsRootConstantBufferView(0, vsConstantBuffers[i].getGPUAddress());
+			vsConstantBuffers[i].next();
+		}
+		for (int i = 0; i < psConstantBuffers.size(); i++)
+		{
+			core->getCommandList()->SetGraphicsRootConstantBufferView(1, psConstantBuffers[i].getGPUAddress());
+			psConstantBuffers[i].next();
+		}
+	}
+
+	void Draw(Core* core, float time, Vec4* lights) {
 		core->beginRenderPass();
 
-		constantBuffer.update(cb, sizeof(ConstantBuffer2), core->frameIndex());
-		core->getCommandList()->SetGraphicsRootConstantBufferView(1,
-			constantBuffer.getGPUAddress(core->frameIndex()));
+		psConstantBuffers[0].update("time", &time);
+		psConstantBuffers[0].update("lights", lights);
 
+		apply(core);
 		psos.bind(core, "Triangle");
 		prim.draw(core);
 	}
@@ -160,10 +197,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	Window win(WIDTH, HEIGHT, "My Window");
 	Core core(win.hwnd, win.width, win.height);
 
-	ConstantBuffer2 constantBufferCPU;
-	constantBufferCPU.time = 0;
-
 	PrimativeShader shader(&core);
+
+	float time = 0;
+	Vec4 lights[4];
 
 	float dt = 0;
 	GamesEngineeringBase::Timer timer;
@@ -171,18 +208,19 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	while (true)
 	{
 		dt = timer.dt();
-		constantBufferCPU.time += dt;
+		time += dt;
+
 		for (int i = 0; i < 4; i++)
 		{
-			float angle = constantBufferCPU.time + (i * M_PI / 2.0f);
-			constantBufferCPU.lights[i] = Vec4(WIDTH / 2.0f + (cosf(angle) * (WIDTH * 0.3f)),
+			float angle = time + (i * M_PI / 2.0f);
+			lights[i] = Vec4(WIDTH / 2.0f + (cosf(angle) * (WIDTH * 0.3f)),
 				HEIGHT / 2.0f + (sinf(angle) * (HEIGHT * 0.3f)),
 				0, 0);
 		}
 		
 		core.beginFrame();
 
-		shader.Draw(&core, &constantBufferCPU);
+		shader.Draw(&core, dt, lights);
 
 		win.processMessages();
 		if (win.keys[VK_ESCAPE]) break;
