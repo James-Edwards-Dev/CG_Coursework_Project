@@ -89,4 +89,6 @@ public:
 		D3D12_RESOURCE_STATES targetState, D3D12_PLACED_SUBRESOURCE_FOOTPRINT* texFootprint = NULL);
 
 	void beginRenderPass();
+
+	int frameIndex();
 };

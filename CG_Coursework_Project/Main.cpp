@@ -8,9 +8,17 @@
 #include "Core.h"
 #include "PSOManager.h"
 
+#include "GamesEngineeringBase.h"
+#include "ConstantBuffer.h"
+
 extern "C" {
 	_declspec (dllexport) DWORD NvOptimusEnablement = 0x00000001;
 }
+
+struct alignas (16) ConstantBuffer1
+{
+	float time;
+};
 
 struct PRIM_VERTEX
 {
@@ -102,7 +110,9 @@ public:
 	std::string vertexShaderStr;
 	std::string pixelShaderStr;
 
-	PrimativeShader(Core* core) : prim(ScreenPrimative(core)){
+	ConstantBuffer constantBuffer;
+
+	PrimativeShader(Core* core) : prim(ScreenPrimative(core)), constantBuffer(core, sizeof(ConstantBuffer1), core->frameIndex()) {
 		vertexShaderStr = read_file("./VertexShader.hlsl");
 		pixelShaderStr = read_file("./PixelShader.hlsl");
 
@@ -124,8 +134,13 @@ public:
 		psos.createPSO(core, "Triangle", vertexShader, pixelShader, prim.inputLayoutDesc);
 	}
 
-	void Draw(Core* core) {
+	void Draw(Core* core, ConstantBuffer1 *cb) {
 		core->beginRenderPass();
+
+		constantBuffer.update(cb, sizeof(ConstantBuffer1), core->frameIndex());
+		core->getCommandList()->SetGraphicsRootConstantBufferView(1,
+			constantBuffer.getGPUAddress(core->frameIndex()));
+
 		psos.bind(core, "Triangle");
 		prim.draw(core);
 	}
@@ -136,14 +151,16 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	Window win(1024, 1024, "My Window");
 	Core core(win.hwnd, win.width, win.height);
 
-	PrimativeShader shader(&core);
+	GamesEngineeringBase::Timer timer;
+	float dt = timer.dt();
 
+	PrimativeShader shader(&core);
 
 	while (true)
 	{
 		core.beginFrame();
 
-		shader.Draw(&core);
+		//shader.Draw(&core);
 
 		win.processMessages();
 		if (win.keys[VK_ESCAPE]) break;
