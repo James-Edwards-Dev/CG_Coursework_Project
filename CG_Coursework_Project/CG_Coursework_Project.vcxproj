@@ -148,6 +148,7 @@
   <ItemGroup>
     <ClInclude Include="Colours.h" />
     <ClInclude Include="Core.h" />
+    <ClInclude Include="GamesEngineeringBase.h" />
     <ClInclude Include="Maths.h" />
     <ClInclude Include="PSOManager.h" />
     <ClInclude Include="Vectors.h" />
