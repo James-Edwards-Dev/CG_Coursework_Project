@@ -152,15 +152,20 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	Core core(win.hwnd, win.width, win.height);
 
 	GamesEngineeringBase::Timer timer;
-	float dt = timer.dt();
+
+	ConstantBuffer1 constantBufferCPU;
+	constantBufferCPU.time = 0;
 
 	PrimativeShader shader(&core);
 
+	float dt = timer.dt();
 	while (true)
 	{
+		constantBufferCPU.time += timer.dt();
+		
 		core.beginFrame();
 
-		//shader.Draw(&core);
+		shader.Draw(&core, &constantBufferCPU);
 
 		win.processMessages();
 		if (win.keys[VK_ESCAPE]) break;
