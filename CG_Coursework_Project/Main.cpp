@@ -19,6 +19,12 @@ struct alignas (16) ConstantBuffer1
 {
 	float time;
 };
+struct alignas (16) ConstantBuffer2
+{
+	float time;
+	float padding[3];
+	Vec4 lights[4];
+};
 
 struct PRIM_VERTEX
 {
@@ -134,10 +140,10 @@ public:
 		psos.createPSO(core, "Triangle", vertexShader, pixelShader, prim.inputLayoutDesc);
 	}
 
-	void Draw(Core* core, ConstantBuffer1 *cb) {
+	void Draw(Core* core, ConstantBuffer2 *cb) {
 		core->beginRenderPass();
 
-		constantBuffer.update(cb, sizeof(ConstantBuffer1), core->frameIndex());
+		constantBuffer.update(cb, sizeof(ConstantBuffer2), core->frameIndex());
 		core->getCommandList()->SetGraphicsRootConstantBufferView(1,
 			constantBuffer.getGPUAddress(core->frameIndex()));
 
@@ -148,20 +154,31 @@ public:
 
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nCmdShow) 
 {
-	Window win(1024, 1024, "My Window");
+	float WIDTH = 1024;
+	float HEIGHT = 1024;
+
+	Window win(WIDTH, HEIGHT, "My Window");
 	Core core(win.hwnd, win.width, win.height);
 
-	GamesEngineeringBase::Timer timer;
-
-	ConstantBuffer1 constantBufferCPU;
+	ConstantBuffer2 constantBufferCPU;
 	constantBufferCPU.time = 0;
 
 	PrimativeShader shader(&core);
 
-	float dt = timer.dt();
+	float dt = 0;
+	GamesEngineeringBase::Timer timer;
+	timer.dt(); // Refresh timer before frame start
 	while (true)
 	{
-		constantBufferCPU.time += timer.dt();
+		dt = timer.dt();
+		constantBufferCPU.time += dt;
+		for (int i = 0; i < 4; i++)
+		{
+			float angle = constantBufferCPU.time + (i * M_PI / 2.0f);
+			constantBufferCPU.lights[i] = Vec4(WIDTH / 2.0f + (cosf(angle) * (WIDTH * 0.3f)),
+				HEIGHT / 2.0f + (sinf(angle) * (HEIGHT * 0.3f)),
+				0, 0);
+		}
 		
 		core.beginFrame();
 
