@@ -1,5 +1,12 @@
 #include "PSOManager.h"
 
+PSOManager::~PSOManager()
+{
+	for (auto it = psos.begin(); it != psos.end(); it++) {
+		it->second->Release();
+	}
+}
+
 void PSOManager::createPSO(Core* core, std::string name, ID3DBlob* vs, ID3DBlob* ps, D3D12_INPUT_LAYOUT_DESC layout)
 {
 	if (psos.find(name) != psos.end()) { return; }

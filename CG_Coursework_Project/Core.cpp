@@ -185,6 +185,20 @@ Core::Core(HWND hwnd, int width, int height)
 	serialized->Release();
 }
 
+Core::~Core()
+{
+	rootSignature->Release();
+	graphicsCommandList[0]->Release();
+	graphicsCommandAllocator[0]->Release();
+	graphicsCommandList[1]->Release();
+	graphicsCommandAllocator[1]->Release();
+	swapchain->Release();
+	computeQueue->Release();
+	copyQueue->Release();
+	graphicsQueue->Release();
+	device->Release();
+}
+
 void Core::resetCommandList()
 {
 	unsigned int frameIndex = swapchain->GetCurrentBackBufferIndex();

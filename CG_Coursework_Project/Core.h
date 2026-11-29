@@ -75,6 +75,7 @@ public:
 	ID3D12RootSignature* rootSignature;
 
 	Core(HWND hwnd, int width, int height);
+	~Core();
 
 	void resetCommandList();
 	ID3D12GraphicsCommandList4* getCommandList();
