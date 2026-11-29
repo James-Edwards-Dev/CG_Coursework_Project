@@ -112,7 +112,7 @@ public:
 
 	ConstantBuffer constantBuffer;
 
-	PrimativeShader(Core* core) : prim(ScreenPrimative(core)), constantBuffer(core, sizeof(ConstantBuffer1), core->frameIndex()) {
+	PrimativeShader(Core* core) : prim(ScreenPrimative(core)), constantBuffer(core, sizeof(ConstantBuffer1)) {
 		vertexShaderStr = read_file("./VertexShader.hlsl");
 		pixelShaderStr = read_file("./PixelShader.hlsl");
 
