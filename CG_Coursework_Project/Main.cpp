@@ -11,6 +11,8 @@
 #include "GamesEngineeringBase.h"
 #include "ConstantBuffer.h"
 
+#include "Plane.h"
+
 extern "C" {
 	_declspec (dllexport) DWORD NvOptimusEnablement = 0x00000001;
 }
@@ -197,10 +199,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	Window win(WIDTH, HEIGHT, "My Window");
 	Core core(win.hwnd, win.width, win.height);
 
-	PrimativeShader shader(&core);
+	Plane plane(&core);
 
 	float time = 0;
-	Vec4 lights[4];
 
 	float dt = 0;
 	GamesEngineeringBase::Timer timer;
@@ -209,18 +210,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	{
 		dt = timer.dt();
 		time += dt;
-
-		for (int i = 0; i < 4; i++)
-		{
-			float angle = time + (i * M_PI / 2.0f);
-			lights[i] = Vec4(WIDTH / 2.0f + (cosf(angle) * (WIDTH * 0.3f)),
-				HEIGHT / 2.0f + (sinf(angle) * (HEIGHT * 0.3f)),
-				0, 0);
-		}
 		
 		core.beginFrame();
 
-		shader.Draw(&core, dt, lights);
+		plane.draw(&core);
 
 		win.processMessages();
 		if (win.keys[VK_ESCAPE]) break;

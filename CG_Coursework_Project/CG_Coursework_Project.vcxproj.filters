@@ -36,6 +36,12 @@
     <ClCompile Include="ConstantBuffer.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Mesh.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Plane.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Window.h">
@@ -62,12 +68,24 @@
     <ClInclude Include="GamesEngineeringBase.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Mesh.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Plane.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="PixelShader.hlsl">
       <Filter>Shaders</Filter>
     </None>
     <None Include="VertexShader.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="StaticObjectPixel.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="StaticObjectVertex.hlsl">
       <Filter>Shaders</Filter>
     </None>
   </ItemGroup>
