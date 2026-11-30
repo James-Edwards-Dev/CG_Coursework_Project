@@ -128,7 +128,7 @@ public:
 	{
 		return x * pVec.x + y * pVec.y + z * pVec.z;
 	}
-	Vec3 cross(const Vec3& v1)
+	Vec3 cross(const Vec3& v1) const
 	{
 		return Vec3(
 			v1.y * z - v1.z * y,
@@ -153,6 +153,7 @@ public:
 };
 
 float dot(const Vec3& v1, const Vec3& v2);
+Vec3 cross(const Vec3& v1, const Vec3& v2);
 
 struct Vec4 {
 	union {

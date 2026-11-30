@@ -13,6 +13,11 @@ float dot(const Vec3& v1, const Vec3& v2)
 	return v1.dot(v2);
 }
 
+Vec3 cross(const Vec3& v1, const Vec3& v2)
+{
+	return v1.cross(v2);
+}
+
 //Vec4 Vec4::convert_to_screenspace(const Camera& camera) const
 //{
 //	Matrix projection_matrix;
