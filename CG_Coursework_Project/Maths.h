@@ -88,37 +88,39 @@ public:
 		matrix.a[2][2] = cos(angle);
 		return matrix;
 	}
-	//Matrix projection_matrix(const Camera& camera) const {
-	//	Matrix p;
-	//	p.a[0][0] = 1 / (camera.get_aspect() * tan(camera.fov / 2));
-	//	p.a[1][1] = 1 / tan(camera.fov / 2);
-	//	p.a[2][2] = camera.f / (camera.n - camera.f);
-	//	p.a[2][3] = (-camera.f * camera.n) / (camera.n - camera.f);
-	//	p.a[3][2] = 1;
-	//	p.a[3][3] = 0;
-	//	return p;
-	//}
+	Matrix projection_matrix(float aspect, float fov, float n, float f) const {
+		Matrix p;
+		p.a[0][0] = 1 / (aspect * tan(fov / 2));
+		p.a[1][1] = 1 / tan(fov / 2);
+		p.a[2][2] = f / (f - n);
+		p.a[2][3] = (-f * n) / (f - n);
+		p.a[3][2] = 1;
+		p.a[3][3] = 0;
+		return p;
+	}
+
 	Matrix look_at_matrix(const Vec3& from, const Vec3& to, const Vec3& up) const {
-		Vec3 distance = (to - from).absolute();
-		Vec3 direction = (to - from) / distance;
-		Vec3 right = up * direction;
+		Vec3 direction = (to - from).normalize();
+		Vec3 right = cross(up, direction).normalize();
+		Vec3 corected_up = cross(direction, right);
 
 		Matrix matrix;
 		matrix.a[0][0] = right.x;
-		matrix.a[1][0] = right.y;
-		matrix.a[2][0] = right.z;
-		matrix.a[0][1] = up.x;
-		matrix.a[1][1] = up.y;
-		matrix.a[2][1] = up.z;
-		matrix.a[0][2] = direction.x;
-		matrix.a[1][2] = direction.y;
+		matrix.a[0][1] = right.y;
+		matrix.a[0][2] = right.z;
+		matrix.a[0][3] = -dot(from, right);
+		matrix.a[1][0] = corected_up.x;
+		matrix.a[1][1] = corected_up.y;
+		matrix.a[1][2] = corected_up.z;
+		matrix.a[1][3] = -dot(from, corected_up);
+		matrix.a[2][0] = direction.x;
+		matrix.a[2][1] = direction.y;
 		matrix.a[2][2] = direction.z;
+		matrix.a[2][3] = -dot(from, direction);
 
-		matrix.a[3][0] = -dot(from, right);
-		matrix.a[3][1] = -dot(from, up);
-		matrix.a[3][2] = -dot(from, direction);
 		return matrix;
 	}
+
 	Matrix mul(const Matrix& matrix) const
 	{
 		Matrix ret;
