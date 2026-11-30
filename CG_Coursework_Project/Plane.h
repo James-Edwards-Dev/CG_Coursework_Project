@@ -49,10 +49,10 @@ public:
 		vp = proj * view;
 
 		std::vector <STATIC_VERTEX> vertices;
-		vertices.push_back(addVertex(Vec3(-15, 0, -15), Vec3(0, 1, 0), 0, 0));
-		vertices.push_back(addVertex(Vec3(15, 0, -15), Vec3(0, 1, 0), 1, 0));
-		vertices.push_back(addVertex(Vec3(-15, 0, 15), Vec3(0, 1, 0), 0, 1));
-		vertices.push_back(addVertex(Vec3(15, 0, 15), Vec3(0, 1, 0), 1, 1));
+		vertices.push_back(addVertex(Vec3(-1, 0, -1), Vec3(0, 1, 0), 0, 0));
+		vertices.push_back(addVertex(Vec3(1, 0, -1), Vec3(0, 1, 0), 1, 0));
+		vertices.push_back(addVertex(Vec3(-1, 0, 1), Vec3(0, 1, 0), 0, 1));
+		vertices.push_back(addVertex(Vec3(1, 0, 1), Vec3(0, 1, 0), 1, 1));
 		std::vector <unsigned int > indices;
 		indices.push_back(2); indices.push_back(1); indices.push_back(0);
 		indices.push_back(1); indices.push_back(2); indices.push_back(3);
@@ -137,10 +137,15 @@ public:
 		return buffer.str();
 	}
 
-	void draw(Core* core)
+	void draw(Core* core, float t)
 	{
 		core->beginRenderPass();
 
+		Vec3 from = Vec3(11 * cos(t), 5, 11 * sinf(t));
+		Matrix v = Matrix().look_at_matrix(from, Vec3(0, 1, 0), Vec3(0, 1, 0));
+		Matrix proj = Matrix().projection_matrix(1.0f, 45.0f * (M_PI / 180.f), 0.001f, 1000.f);
+		vp = proj * v;
+		
 		vsConstantBuffers[0].update("W", &planeWorld);
 		vsConstantBuffers[0].update("VP", &vp);
 

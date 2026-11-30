@@ -213,7 +213,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		
 		core.beginFrame();
 
-		plane.draw(&core);
+		plane.draw(&core, time);
 
 		win.processMessages();
 		if (win.keys[VK_ESCAPE]) break;
