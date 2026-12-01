@@ -162,7 +162,9 @@
     <ClInclude Include="Window.h" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="acacia_003.gem" />
     <None Include="PixelShader.hlsl" />
+    <None Include="TRex.gem" />
     <None Include="VertexShader.hlsl" />
   </ItemGroup>
   <ItemGroup>
@@ -172,6 +174,14 @@
     <None Include="StaticObjectVertex.hlsl">
       <FileType>Document</FileType>
     </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="Textures\T-rex_Base_Color_alb.png" />
+    <Image Include="Textures\T-rex_Base_Color_nh.png" />
+    <Image Include="Textures\T-rex_Base_Color_rmax.png" />
+    <Image Include="Textures\Textures1_alb.png" />
+    <Image Include="Textures\Textures1_nh.png" />
+    <Image Include="Textures\Textures1_rmax.png" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

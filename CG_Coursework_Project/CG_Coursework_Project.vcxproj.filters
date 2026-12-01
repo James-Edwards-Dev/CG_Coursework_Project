@@ -9,12 +9,15 @@
       <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
       <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
     </Filter>
-    <Filter Include="Resource Files">
+    <Filter Include="Shaders">
+      <UniqueIdentifier>{107ac4a2-b19a-4ea6-9bd5-b3819cd13e54}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Models">
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
-    <Filter Include="Shaders">
-      <UniqueIdentifier>{107ac4a2-b19a-4ea6-9bd5-b3819cd13e54}</UniqueIdentifier>
+    <Filter Include="Textures">
+      <UniqueIdentifier>{5b903fe7-f0a5-4564-b068-e85d87ed17ec}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -91,5 +94,31 @@
     <None Include="StaticObjectVertex.hlsl">
       <Filter>Shaders</Filter>
     </None>
+    <None Include="acacia_003.gem">
+      <Filter>Models</Filter>
+    </None>
+    <None Include="TRex.gem">
+      <Filter>Models</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="Textures\Textures1_alb.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Textures\Textures1_nh.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Textures\Textures1_rmax.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Textures\T-rex_Base_Color_alb.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Textures\T-rex_Base_Color_nh.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Textures\T-rex_Base_Color_rmax.png">
+      <Filter>Textures</Filter>
+    </Image>
   </ItemGroup>
 </Project>
