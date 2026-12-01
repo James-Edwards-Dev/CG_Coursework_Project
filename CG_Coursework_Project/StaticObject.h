@@ -30,7 +30,7 @@ public:
 	Matrix world;
 	Matrix vp;
 
-	Mesh mesh;
+	std::vector <Mesh*> meshes;
 
 	STATIC_VERTEX addVertex(Vec3 p, Vec3 n, float tu, float tv)
 	{
@@ -43,14 +43,23 @@ public:
 		return v;
 	}
 
-	void init(Core* core, std::vector<STATIC_VERTEX> vertices, std::vector <unsigned int> indices) {
-		Matrix view = Matrix().look_at_matrix(Vec3(0, 30, -40), Vec3(0, 0, 0), Vec3(0, 1, 0));
-		Matrix proj = Matrix().projection_matrix(1.0f, 45.0f * (M_PI / 180.f), 0.001f, 1000.f);
-		vp = proj * view;
-
-		mesh.init(core, vertices, indices);
-
+	void init(Core* core) {
 		load_shaders(core);
+
+		psos.createPSO(core, "StaticObject", vertexShader, pixelShader, meshes[0]->inputLayoutDesc);
+	}
+
+	void init(Core* core, std::vector<STATIC_VERTEX> vertices, std::vector <unsigned int> indices) {
+		addMesh(core, vertices, indices);
+
+		init(core);
+	}
+
+	void addMesh(Core* core, std::vector<STATIC_VERTEX> vertices, std::vector <unsigned int> indices)
+	{
+		Mesh* mesh = new Mesh();
+		mesh->init(core, vertices, indices);
+		meshes.push_back(mesh);
 	}
 
 	void load_shaders(Core* core) {
@@ -74,8 +83,6 @@ public:
 
 		reflectShader(core, vertexShader, vsConstantBuffers);
 		reflectShader(core, pixelShader, psConstantBuffers);
-
-		psos.createPSO(core, "Cube", vertexShader, pixelShader, mesh.inputLayoutDesc);
 	}
 
 	void reflectShader(Core* core, ID3DBlob* shader, std::vector<ConstantBuffer>& constantBuffers)
@@ -142,8 +149,10 @@ public:
 		vsConstantBuffers[0].update("VP", &vp);
 
 		apply(core);
-		psos.bind(core, "Cube");
-		mesh.draw(core);
+		psos.bind(core, "StaticObject");
+		for (int i = 0; i < meshes.size(); i++) {
+			meshes[i]->draw(core);
+		}
 	}
 };
 
