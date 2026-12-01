@@ -13,7 +13,7 @@
 #include <sstream>
 #include "Maths.h"
 
-class Plane
+class Cube
 {
 public:
 	ID3DBlob* vertexShader;
@@ -27,7 +27,7 @@ public:
 	std::vector<ConstantBuffer> vsConstantBuffers;
 	std::vector<ConstantBuffer> psConstantBuffers;
 
-	Matrix planeWorld;
+	Matrix cubeWorld;
 	Matrix vp;
 
 	Mesh mesh;
@@ -43,7 +43,7 @@ public:
 		return v;
 	}
 
-	Plane(Core* core) {
+	Cube(Core* core) {
 		Matrix view = Matrix().look_at_matrix(Vec3(0, 30, -40), Vec3(0, 0, 0), Vec3(0, 1, 0));
 		Matrix proj = Matrix().projection_matrix(1.0f, 45.0f * (M_PI / 180.f), 0.001f, 1000.f);
 		vp = proj * view;
@@ -129,7 +129,7 @@ public:
 		reflectShader(core, vertexShader, vsConstantBuffers);
 		reflectShader(core, pixelShader, psConstantBuffers);
 
-		psos.createPSO(core, "Plane", vertexShader, pixelShader, mesh.inputLayoutDesc);
+		psos.createPSO(core, "Cube", vertexShader, pixelShader, mesh.inputLayoutDesc);
 	}
 
 	void reflectShader(Core* core, ID3DBlob* shader, std::vector<ConstantBuffer>& constantBuffers)
@@ -192,11 +192,11 @@ public:
 		Matrix proj = Matrix().projection_matrix(1.0f, 45.0f * (M_PI / 180.f), 0.001f, 1000.f);
 		vp = proj * v;
 		
-		vsConstantBuffers[0].update("W", &planeWorld);
+		vsConstantBuffers[0].update("W", &cubeWorld);
 		vsConstantBuffers[0].update("VP", &vp);
 
 		apply(core);
-		psos.bind(core, "Plane");
+		psos.bind(core, "Cube");
 		mesh.draw(core);
 	}
 };

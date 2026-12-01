@@ -71,13 +71,14 @@ public:
 			(v.x * m[8] + v.y * m[9] + v.z * m[10]));
 	}
 
-	Matrix translation(float x, float y, float z)
+	static Matrix translation(Vec3 v)
 	{
 		Matrix matrix;
-		matrix.a[0][0] = 1;
-		matrix.a[1][1] = 1;
-		matrix.a[2][2] = 1;
-		matrix.a[3][3] = 1;
+
+		matrix.a[0][3] = v.x;
+		matrix.a[1][3] = v.y;
+		matrix.a[2][3] = v.z;
+
 		return matrix;
 	}
 	Matrix rotation_x(float angle) {
