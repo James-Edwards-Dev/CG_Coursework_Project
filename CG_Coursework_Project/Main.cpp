@@ -11,7 +11,7 @@
 #include "GamesEngineeringBase.h"
 #include "ConstantBuffer.h"
 
-#include "Plane.h"
+#include "StaticObject.h"
 
 extern "C" {
 	_declspec (dllexport) DWORD NvOptimusEnablement = 0x00000001;
@@ -27,7 +27,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 
 	Cube plane(&core);
 	Cube plane2(&core);
-	plane2.cubeWorld = Matrix::translation(Vec3(5.f, 0, 0));
+	plane2.world = Matrix::translation(Vec3(5.f, 0, 0));
 
 	float time = 0;
 
