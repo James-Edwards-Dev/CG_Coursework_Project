@@ -27,7 +27,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 
 	Cube cube(&core);
 	Plane plane(&core);
-	plane.world = Matrix::translation(Vec3(5.f, 0, 0));
+	Sphere sphere(&core);
+	plane.world = Matrix::translation(Vec3(-5.f, 0, 0));
+	sphere.world = Matrix::translation(Vec3(5.f, 0, 0));
 
 	float time = 0;
 
@@ -43,6 +45,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 
 		cube.draw(&core, time);
 		plane.draw(&core, time);
+		sphere.draw(&core, time);
 
 		win.processMessages();
 		if (win.keys[VK_ESCAPE]) break;

@@ -158,3 +158,9 @@ class Cube : public StaticObject
 public:
 	Cube(Core* core);
 };
+
+class Sphere : public StaticObject 
+{
+public:
+	Sphere(Core* core, int rings = 16, int segments = 16, float radius = 1);
+};
