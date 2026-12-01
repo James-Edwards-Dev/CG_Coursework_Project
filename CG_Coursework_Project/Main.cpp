@@ -25,11 +25,14 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	Window win(WIDTH, HEIGHT, "My Window");
 	Core core(win.hwnd, win.width, win.height);
 
-	Cube cube(&core);
-	Plane plane(&core);
-	Sphere sphere(&core);
-	plane.world = Matrix::translation(Vec3(-5.f, 0, 0));
-	sphere.world = Matrix::translation(Vec3(5.f, 0, 0));
+	//Cube cube(&core);
+	//Plane plane(&core);
+	//Sphere sphere(&core);
+	//plane.world = Matrix::translation(Vec3(-5.f, 0, 0));
+	//sphere.world = Matrix::translation(Vec3(5.f, 0, 0));
+
+	StaticMesh sm_tree(&core, "./acacia_003.gem");
+	sm_tree.world = Matrix::scaling(Vec3(0.01f, 0.01f, 0.01f));
 
 	float time = 0;
 
@@ -43,9 +46,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		
 		core.beginFrame();
 
-		cube.draw(&core, time);
-		plane.draw(&core, time);
-		sphere.draw(&core, time);
+		//cube.draw(&core, time);
+		//plane.draw(&core, time);
+		//sphere.draw(&core, time);
+		sm_tree.draw(&core, time);
 
 		win.processMessages();
 		if (win.keys[VK_ESCAPE]) break;

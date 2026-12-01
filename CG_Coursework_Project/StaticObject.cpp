@@ -1,4 +1,5 @@
 #include "StaticObject.h"
+#include "GEMLoader.h"
 
 Plane::Plane(Core* core) : StaticObject()
 {
@@ -110,4 +111,22 @@ Sphere::Sphere(Core* core, int rings, int segments, float radius)
 	}
 
 	init(core, vertices, indices);
+}
+
+StaticMesh::StaticMesh(Core* core, std::string filename)
+{
+	GEMLoader::GEMModelLoader loader;
+	std::vector <GEMLoader::GEMMesh> gemmeshes;
+	loader.load(filename, gemmeshes);
+	for (int i = 0; i < gemmeshes.size(); i++) {
+		std::vector <STATIC_VERTEX > vertices;
+		for (int j = 0; j < gemmeshes[i].verticesStatic.size(); j++)
+		{
+			STATIC_VERTEX v;
+			memcpy(&v, &gemmeshes[i].verticesStatic[j], sizeof(STATIC_VERTEX));
+			vertices.push_back(v);
+		}
+		addMesh(core, vertices, gemmeshes[i].indices);
+	}
+	init(core);
 }

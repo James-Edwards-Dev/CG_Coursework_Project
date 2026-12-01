@@ -173,3 +173,9 @@ class Sphere : public StaticObject
 public:
 	Sphere(Core* core, int rings = 16, int segments = 16, float radius = 1);
 };
+
+class StaticMesh : public StaticObject 
+{
+public:
+	StaticMesh(Core* core, std::string filename);
+};
