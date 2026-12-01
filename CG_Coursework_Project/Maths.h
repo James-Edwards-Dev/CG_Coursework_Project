@@ -71,13 +71,23 @@ public:
 			(v.x * m[8] + v.y * m[9] + v.z * m[10]));
 	}
 
-	static Matrix translation(Vec3 v)
+	static Matrix translation(const Vec3& v)
 	{
 		Matrix matrix;
 
 		matrix.a[0][3] = v.x;
 		matrix.a[1][3] = v.y;
 		matrix.a[2][3] = v.z;
+
+		return matrix;
+	}
+	static Matrix scaling(const Vec3& v)
+	{
+		Matrix matrix;
+
+		matrix.a[0][0] = v.x;
+		matrix.a[1][1] = v.y;
+		matrix.a[2][2] = v.z;
 
 		return matrix;
 	}
