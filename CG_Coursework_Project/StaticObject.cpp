@@ -119,14 +119,17 @@ StaticMesh::StaticMesh(Core* core, std::string filename)
 	std::vector <GEMLoader::GEMMesh> gemmeshes;
 	loader.load(filename, gemmeshes);
 	for (int i = 0; i < gemmeshes.size(); i++) {
-		std::vector <STATIC_VERTEX > vertices;
+		std::vector <STATIC_VERTEX> vertices;
 		for (int j = 0; j < gemmeshes[i].verticesStatic.size(); j++)
 		{
 			STATIC_VERTEX v;
 			memcpy(&v, &gemmeshes[i].verticesStatic[j], sizeof(STATIC_VERTEX));
 			vertices.push_back(v);
 		}
+		textureFilenames.push_back(gemmeshes[i].material.find("albedo").getValue());
+
 		addMesh(core, vertices, gemmeshes[i].indices);
 	}
+	texture.init(core, textureFilenames[0]);
 	init(core);
 }

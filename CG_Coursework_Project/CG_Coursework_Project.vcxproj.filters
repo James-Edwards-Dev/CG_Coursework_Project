@@ -45,6 +45,9 @@
     <ClCompile Include="StaticObject.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Texture.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Window.h">
@@ -80,6 +83,12 @@
     <ClInclude Include="GEMLoader.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Texture.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="stb_image.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="PixelShader.hlsl">
@@ -94,30 +103,30 @@
     <None Include="StaticObjectVertex.hlsl">
       <Filter>Shaders</Filter>
     </None>
-    <None Include="acacia_003.gem">
+    <None Include="Models\acacia_003.gem">
       <Filter>Models</Filter>
     </None>
-    <None Include="TRex.gem">
+    <None Include="Models\TRex.gem">
       <Filter>Models</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
-    <Image Include="Textures\Textures1_alb.png">
+    <Image Include="Models\Textures\Textures1_alb.png">
       <Filter>Textures</Filter>
     </Image>
-    <Image Include="Textures\Textures1_nh.png">
+    <Image Include="Models\Textures\Textures1_nh.png">
       <Filter>Textures</Filter>
     </Image>
-    <Image Include="Textures\Textures1_rmax.png">
+    <Image Include="Models\Textures\Textures1_rmax.png">
       <Filter>Textures</Filter>
     </Image>
-    <Image Include="Textures\T-rex_Base_Color_alb.png">
+    <Image Include="Models\Textures\T-rex_Base_Color_alb.png">
       <Filter>Textures</Filter>
     </Image>
-    <Image Include="Textures\T-rex_Base_Color_nh.png">
+    <Image Include="Models\Textures\T-rex_Base_Color_nh.png">
       <Filter>Textures</Filter>
     </Image>
-    <Image Include="Textures\T-rex_Base_Color_rmax.png">
+    <Image Include="Models\Textures\T-rex_Base_Color_rmax.png">
       <Filter>Textures</Filter>
     </Image>
   </ItemGroup>

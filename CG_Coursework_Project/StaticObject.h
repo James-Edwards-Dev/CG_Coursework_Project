@@ -12,6 +12,7 @@
 #include <fstream>
 #include <sstream>
 #include "Maths.h"
+#include "Texture.h"
 
 class StaticObject
 {
@@ -31,6 +32,11 @@ public:
 	Matrix vp;
 
 	std::vector <Mesh*> meshes;
+
+	Texture texture; // TODO Change to use a manager instead
+
+	std::map<std::string, int> textureBindPoints;
+	std::vector <std::string> textureFilenames;
 
 	STATIC_VERTEX addVertex(Vec3 p, Vec3 n, float tu, float tv)
 	{
@@ -113,6 +119,16 @@ public:
 			buffer.init(core, totalSize);
 			constantBuffers.push_back(buffer);
 		}
+
+		for (int i = 0; i < desc.BoundResources; i++)
+		{
+			D3D12_SHADER_INPUT_BIND_DESC bindDesc;
+			reflection->GetResourceBindingDesc(i, &bindDesc);
+			if (bindDesc.Type == D3D_SIT_TEXTURE)
+			{
+				textureBindPoints.insert({ bindDesc.Name , bindDesc.BindPoint });
+			}
+		}
 	}
 
 	void apply(Core* core)
@@ -127,6 +143,14 @@ public:
 			core->getCommandList()->SetGraphicsRootConstantBufferView(1, psConstantBuffers[i].getGPUAddress());
 			psConstantBuffers[i].next();
 		}
+	}
+
+	void updateTexturePS(Core* core, std::string name, int heapOffset)
+	{
+		UINT bindPoint = textureBindPoints[name];
+		D3D12_GPU_DESCRIPTOR_HANDLE handle = core->srvHeap.gpuHandle;
+		handle.ptr = handle.ptr + (UINT64)(heapOffset - bindPoint) * (UINT64)core->srvHeap.incrementSize;
+		core->getCommandList()->SetGraphicsRootDescriptorTable(2, handle);
 	}
 
 	std::string read_file(std::string filename) {
@@ -151,6 +175,7 @@ public:
 		apply(core);
 		psos.bind(core, "StaticObject");
 		for (int i = 0; i < meshes.size(); i++) {
+			updateTexturePS(core, "tex", texture.heapOffset);
 			meshes[i]->draw(core);
 		}
 	}

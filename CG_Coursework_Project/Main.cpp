@@ -31,7 +31,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	//plane.world = Matrix::translation(Vec3(-5.f, 0, 0));
 	//sphere.world = Matrix::translation(Vec3(5.f, 0, 0));
 
-	StaticMesh sm_tree(&core, "./acacia_003.gem");
+	StaticMesh sm_tree(&core, "./Models/acacia_003.gem");
 	sm_tree.world = Matrix::scaling(Vec3(0.01f, 0.01f, 0.01f));
 
 	float time = 0;
