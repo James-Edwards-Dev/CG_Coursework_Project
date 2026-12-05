@@ -3,6 +3,11 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h "
 
+Texture::~Texture()
+{
+	tex->Release();
+}
+
 void Texture::init(Core* core, std::string filename)
 {
 	int width = 0;

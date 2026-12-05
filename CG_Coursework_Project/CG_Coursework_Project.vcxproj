@@ -161,6 +161,7 @@
     <ClInclude Include="PSOManager.h" />
     <ClInclude Include="stb_image.h" />
     <ClInclude Include="Texture.h" />
+    <ClInclude Include="TextureManager.h" />
     <ClInclude Include="Vectors.h" />
     <ClInclude Include="Window.h" />
   </ItemGroup>

@@ -12,7 +12,7 @@
 #include <fstream>
 #include <sstream>
 #include "Maths.h"
-#include "Texture.h"
+#include "TextureManager.h"
 
 class StaticObject
 {
@@ -32,8 +32,6 @@ public:
 	Matrix vp;
 
 	std::vector<Mesh*> meshes;
-
-	std::vector<Texture*> textures; // TODO Change to use a manager instead
 
 	std::map<std::string, int> textureBindPoints;
 	std::vector<std::string> textureFilenames;
@@ -145,7 +143,7 @@ public:
 		}
 	}
 
-	void updateTexturePS(Core* core, std::string name, int heapOffset)
+	void updateTexturePS(Core* core, int heapOffset, std::string name = "Tex")
 	{
 		UINT bindPoint = textureBindPoints[name];
 		D3D12_GPU_DESCRIPTOR_HANDLE handle = core->srvHeap.gpuHandle;
@@ -160,7 +158,7 @@ public:
 		return buffer.str();
 	}
 
-	void draw(Core* core, float t)
+	void draw(Core* core, const TextureManager& texture_manager, float t)
 	{
 		core->beginRenderPass();
 
@@ -175,7 +173,7 @@ public:
 		apply(core);
 		psos.bind(core, "StaticObject");
 		for (int i = 0; i < meshes.size(); i++) {
-			updateTexturePS(core, "tex", textures[i]->heapOffset);
+			updateTexturePS(core, texture_manager.find(textureFilenames[i])->heapOffset);
 			meshes[i]->draw(core);
 		}
 	}
@@ -202,5 +200,5 @@ public:
 class StaticMesh : public StaticObject
 {
 public:
-	StaticMesh(Core* core, std::string filename);
+	StaticMesh(Core* core, TextureManager& texture_manager, std::string filename);
 };

@@ -113,7 +113,7 @@ Sphere::Sphere(Core* core, int rings, int segments, float radius)
 	init(core, vertices, indices);
 }
 
-StaticMesh::StaticMesh(Core* core, std::string filename)
+StaticMesh::StaticMesh(Core* core, TextureManager& texture_manager, std::string filename)
 {
 	GEMLoader::GEMModelLoader loader;
 	std::vector <GEMLoader::GEMMesh> gemmeshes;
@@ -127,10 +127,7 @@ StaticMesh::StaticMesh(Core* core, std::string filename)
 			vertices.push_back(v);
 		}
 		textureFilenames.push_back(gemmeshes[i].material.find("albedo").getValue());
-
-		Texture* texture = new Texture;
-		texture->init(core, textureFilenames[i]);
-		textures.push_back(texture);
+		texture_manager.load_texture(core, textureFilenames[i]); // If the texture is already loaded this does nothing
 
 		addMesh(core, vertices, gemmeshes[i].indices);
 	}
