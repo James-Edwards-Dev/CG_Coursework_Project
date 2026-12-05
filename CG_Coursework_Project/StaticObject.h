@@ -13,6 +13,7 @@
 #include <sstream>
 #include "Maths.h"
 #include "TextureManager.h"
+#include "Camera.h"
 
 class StaticObject
 {
@@ -158,17 +159,12 @@ public:
 		return buffer.str();
 	}
 
-	void draw(Core* core, const TextureManager& texture_manager, float t)
+	void draw(Core* core, const TextureManager& texture_manager, Camera& camera)
 	{
 		core->beginRenderPass();
 
-		Vec3 from = Vec3(11 * cos(t), 5, 11 * sinf(t));
-		Matrix v = Matrix().look_at_matrix(from, Vec3(0, 1, 0), Vec3(0, 1, 0));
-		Matrix proj = Matrix().projection_matrix(1.0f, 45.0f * (M_PI / 180.f), 0.001f, 1000.f);
-		vp = proj * v;
-
 		vsConstantBuffers[0].update("W", &world);
-		vsConstantBuffers[0].update("VP", &vp);
+		vsConstantBuffers[0].update("VP", &camera.vp);
 
 		apply(core);
 		psos.bind(core, "StaticObject");

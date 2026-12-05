@@ -12,6 +12,7 @@
 #include "ConstantBuffer.h"
 
 #include "StaticObject.h"
+#include "Camera.h"
 
 extern "C" {
 	_declspec (dllexport) DWORD NvOptimusEnablement = 0x00000001;
@@ -26,6 +27,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 
 	Window win(WIDTH, HEIGHT, "My Window");
 	Core core(win.hwnd, win.width, win.height);
+
+	Camera camera;
 
 	//Cube cube(&core);
 	//Plane plane(&core);
@@ -45,13 +48,15 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	{
 		dt = timer.dt();
 		time += dt;
+
+		camera.update(time);
 		
 		core.beginFrame();
 
 		//cube.draw(&core, time);
 		//plane.draw(&core, time);
 		//sphere.draw(&core, time);
-		sm_tree.draw(&core, texture_manager, time);
+		sm_tree.draw(&core, texture_manager, camera);
 
 		win.processMessages();
 		if (win.keys[VK_ESCAPE]) break;

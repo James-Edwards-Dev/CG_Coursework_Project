@@ -6,7 +6,6 @@
 
 
 class SphericalCoords;
-class Camera;
 
 class Vec3
 {
@@ -207,6 +206,4 @@ struct Vec4 {
 	Vec4 division_by_w() {
 		return Vec4(x / w, y / w, z / w, 1 / w);
 	}
-
-	Vec4 convert_to_screenspace(const Camera& camera) const;
 };
