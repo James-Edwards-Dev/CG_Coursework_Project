@@ -31,12 +31,12 @@ public:
 	Matrix world;
 	Matrix vp;
 
-	std::vector <Mesh*> meshes;
+	std::vector<Mesh*> meshes;
 
-	Texture texture; // TODO Change to use a manager instead
+	std::vector<Texture*> textures; // TODO Change to use a manager instead
 
 	std::map<std::string, int> textureBindPoints;
-	std::vector <std::string> textureFilenames;
+	std::vector<std::string> textureFilenames;
 
 	STATIC_VERTEX addVertex(Vec3 p, Vec3 n, float tu, float tv)
 	{
@@ -168,14 +168,14 @@ public:
 		Matrix v = Matrix().look_at_matrix(from, Vec3(0, 1, 0), Vec3(0, 1, 0));
 		Matrix proj = Matrix().projection_matrix(1.0f, 45.0f * (M_PI / 180.f), 0.001f, 1000.f);
 		vp = proj * v;
-		
+
 		vsConstantBuffers[0].update("W", &world);
 		vsConstantBuffers[0].update("VP", &vp);
 
 		apply(core);
 		psos.bind(core, "StaticObject");
 		for (int i = 0; i < meshes.size(); i++) {
-			updateTexturePS(core, "tex", texture.heapOffset);
+			updateTexturePS(core, "tex", textures[i]->heapOffset);
 			meshes[i]->draw(core);
 		}
 	}
@@ -187,19 +187,19 @@ public:
 	Plane(Core* core);
 };
 
-class Cube : public StaticObject 
+class Cube : public StaticObject
 {
 public:
 	Cube(Core* core);
 };
 
-class Sphere : public StaticObject 
+class Sphere : public StaticObject
 {
 public:
 	Sphere(Core* core, int rings = 16, int segments = 16, float radius = 1);
 };
 
-class StaticMesh : public StaticObject 
+class StaticMesh : public StaticObject
 {
 public:
 	StaticMesh(Core* core, std::string filename);

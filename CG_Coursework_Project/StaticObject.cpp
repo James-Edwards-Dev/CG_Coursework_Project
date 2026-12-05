@@ -128,8 +128,13 @@ StaticMesh::StaticMesh(Core* core, std::string filename)
 		}
 		textureFilenames.push_back(gemmeshes[i].material.find("albedo").getValue());
 
+		Texture* texture = new Texture;
+		texture->init(core, textureFilenames[i]);
+		textures.push_back(texture);
+
 		addMesh(core, vertices, gemmeshes[i].indices);
 	}
-	texture.init(core, textureFilenames[0]);
+	
+
 	init(core);
 }
