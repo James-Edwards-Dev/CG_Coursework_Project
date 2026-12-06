@@ -169,6 +169,7 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="Models\acacia_003.gem" />
+    <None Include="Models\Containers.gem" />
     <None Include="Models\TRex.gem" />
     <None Include="PixelShader.hlsl" />
     <None Include="VertexShader.hlsl" />
@@ -182,12 +183,24 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <Image Include="Models\Textures\Blue_Base_color_alb.png" />
+    <Image Include="Models\Textures\Blue_Base_color_nh.png" />
+    <Image Include="Models\Textures\Blue_Base_color_rmax.png" />
+    <Image Include="Models\Textures\Green_Base_color_alb.png" />
+    <Image Include="Models\Textures\Green_Base_color_nh.png" />
+    <Image Include="Models\Textures\Green_Base_color_rmax.png" />
+    <Image Include="Models\Textures\Red_Base_color_alb.png" />
+    <Image Include="Models\Textures\Red_Base_color_nh.png" />
+    <Image Include="Models\Textures\Red_Base_color_rmax.png" />
     <Image Include="Models\Textures\T-rex_Base_Color_alb.png" />
     <Image Include="Models\Textures\T-rex_Base_Color_nh.png" />
     <Image Include="Models\Textures\T-rex_Base_Color_rmax.png" />
     <Image Include="Models\Textures\Textures1_alb.png" />
     <Image Include="Models\Textures\Textures1_nh.png" />
     <Image Include="Models\Textures\Textures1_rmax.png" />
+    <Image Include="Models\Textures\White_Base_color_alb.png" />
+    <Image Include="Models\Textures\White_Base_color_nh.png" />
+    <Image Include="Models\Textures\White_Base_color_rmax.png" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

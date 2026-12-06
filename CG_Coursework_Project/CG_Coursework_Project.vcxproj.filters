@@ -48,6 +48,9 @@
     <ClCompile Include="Texture.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Camera.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Window.h">
@@ -92,6 +95,9 @@
     <ClInclude Include="TextureManager.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Camera.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="PixelShader.hlsl">
@@ -112,6 +118,9 @@
     <None Include="Models\TRex.gem">
       <Filter>Models</Filter>
     </None>
+    <None Include="Models\Containers.gem">
+      <Filter>Models</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <Image Include="Models\Textures\Textures1_alb.png">
@@ -130,6 +139,42 @@
       <Filter>Textures</Filter>
     </Image>
     <Image Include="Models\Textures\T-rex_Base_Color_rmax.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\Blue_Base_color_rmax.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\Green_Base_color_alb.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\Green_Base_color_nh.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\Green_Base_color_rmax.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\Red_Base_color_alb.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\Red_Base_color_nh.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\Red_Base_color_rmax.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\White_Base_color_alb.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\White_Base_color_nh.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\White_Base_color_rmax.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\Blue_Base_color_alb.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\Blue_Base_color_nh.png">
       <Filter>Textures</Filter>
     </Image>
   </ItemGroup>
