@@ -24,7 +24,7 @@ extern "C" {
 // In main "for the moment"
 class AnimatedModel {
 public:
-	std::vector<Mesh> meshes;
+	std::vector<Mesh*> meshes;
 	Animation animation;
 
 	ID3DBlob* vertexShader;
@@ -40,23 +40,28 @@ public:
 
 	AnimationInstance instance;
 
+	std::map<std::string, int> textureBindPoints;
+	std::vector<std::string> textureFilenames;
+
 	Matrix world;
 
-	AnimatedModel(Core* core, std::string filename) {
+	AnimatedModel(Core* core, TextureManager& texture_manager, std::string filename) {
 		GEMLoader::GEMModelLoader loader;
 		std::vector <GEMLoader::GEMMesh> gemmeshes;
 		GEMLoader::GEMAnimation gemanimation;
 		loader.load(filename, gemmeshes, gemanimation);
 		for (int i = 0; i < gemmeshes.size(); i++) {
-			Mesh mesh;
-			std::vector <ANIMATED_VERTEX > vertices;
+			std::vector <ANIMATED_VERTEX> vertices;
 			for (int j = 0; j < gemmeshes[i].verticesAnimated.size(); j++) {
 				ANIMATED_VERTEX v;
 				memcpy(&v, &gemmeshes[i].verticesAnimated[j], sizeof(ANIMATED_VERTEX));
 				vertices.push_back(v);
 			}
-			mesh.init(core, vertices, gemmeshes[i].indices);
-			meshes.push_back(mesh);
+			textureFilenames.push_back(gemmeshes[i].material.find("albedo").getValue());
+			texture_manager.load_texture(core, textureFilenames[i]); // If the texture is already loaded this does nothing
+
+
+			addMesh(core, vertices, gemmeshes[i].indices);
 		}
 		// Load bones
 		for (int i = 0; i < gemanimation.bones.size(); i++)
@@ -92,14 +97,21 @@ public:
 			}
 			animation.animations.insert({ name, aseq });
 		}
-		instance.init(&animation, "run");
+		instance.init(&animation, "Run");
 		init(core);
+	}
+
+	void addMesh(Core* core, std::vector<ANIMATED_VERTEX> vertices, std::vector <unsigned int> indices)
+	{
+		Mesh* mesh = new Mesh();
+		mesh->init(core, vertices, indices);
+		meshes.push_back(mesh);
 	}
 
 	void init(Core* core) {
 		load_shaders(core);
 
-		psos.createPSO(core, "AnimatedObject", vertexShader, pixelShader, meshes[0].inputLayoutDesc);
+		psos.createPSO(core, "AnimatedObject", vertexShader, pixelShader, meshes[0]->inputLayoutDesc);
 	}
 
 	void load_shaders(Core* core) {
@@ -153,15 +165,23 @@ public:
 			constantBuffers.push_back(buffer);
 		}
 
-		//for (int i = 0; i < desc.BoundResources; i++)
-		//{
-		//	D3D12_SHADER_INPUT_BIND_DESC bindDesc;
-		//	reflection->GetResourceBindingDesc(i, &bindDesc);
-		//	if (bindDesc.Type == D3D_SIT_TEXTURE)
-		//	{
-		//		textureBindPoints.insert({ bindDesc.Name , bindDesc.BindPoint });
-		//	}
-		//}
+		for (int i = 0; i < desc.BoundResources; i++)
+		{
+			D3D12_SHADER_INPUT_BIND_DESC bindDesc;
+			reflection->GetResourceBindingDesc(i, &bindDesc);
+			if (bindDesc.Type == D3D_SIT_TEXTURE)
+			{
+				textureBindPoints.insert({ bindDesc.Name , bindDesc.BindPoint });
+			}
+		}
+	}
+
+	void updateTexturePS(Core* core, int heapOffset, std::string name = "Tex")
+	{
+		UINT bindPoint = textureBindPoints[name];
+		D3D12_GPU_DESCRIPTOR_HANDLE handle = core->srvHeap.gpuHandle;
+		handle.ptr = handle.ptr + (UINT64)(heapOffset - bindPoint) * (UINT64)core->srvHeap.incrementSize;
+		core->getCommandList()->SetGraphicsRootDescriptorTable(2, handle);
 	}
 
 	std::string read_file(std::string filename) {
@@ -184,9 +204,9 @@ public:
 			psConstantBuffers[i].next();
 		}
 	}
-	void draw(Core* core, Camera& camera, float dt)
+	void draw(Core* core, const TextureManager& texture_manager, Camera& camera, float dt)
 	{
-		instance.update("run", dt);
+		instance.update("Run", dt);
 		core->beginRenderPass();
 
 		vsConstantBuffers[0].update("W", &world);
@@ -196,7 +216,8 @@ public:
 		apply(core);
 		psos.bind(core, "AnimatedObject");
 		for (int i = 0; i < meshes.size(); i++) {
-			meshes[i].draw(core);
+			updateTexturePS(core, texture_manager.find(textureFilenames[i])->heapOffset);
+			meshes[i]->draw(core);
 		}
 	}
 };
@@ -219,10 +240,12 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	//plane.world = Matrix::translation(Vec3(-5.f, 0, 0));
 	//sphere.world = Matrix::translation(Vec3(5.f, 0, 0));
 
-	StaticMesh sm_tree(&core, texture_manager, "./Models/Containers.gem");
-	sm_tree.world = Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
+	//StaticMesh sm_tree(&core, texture_manager, "./Models/Containers.gem");
+	//sm_tree.world = Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
 
-	AnimatedModel trex(&core, "./Models/TRex.gem");
+	AnimatedModel trex(&core, texture_manager, "./Models/TRex.gem");
+	trex.world = Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
+
 
 	float time = 0;
 
@@ -241,7 +264,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		//cube.draw(&core, time);
 		//plane.draw(&core, time);
 		//sphere.draw(&core, time);
-		trex.draw(&core, camera, dt);
+		trex.draw(&core, texture_manager, camera, dt);
 		//sm_tree.draw(&core, texture_manager, camera);
 
 		win.processMessages();
