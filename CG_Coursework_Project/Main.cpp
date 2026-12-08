@@ -49,7 +49,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		dt = timer.dt();
 		time += dt;
 
-		camera.update(time);
+		camera.update(win, dt);
 		
 		core.beginFrame();
 

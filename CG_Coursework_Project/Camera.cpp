@@ -5,9 +5,21 @@ Camera::Camera()
 	update_vp();
 }
 
-void Camera::update(float time)
+void Camera::update(Window& win, float dt)
 {
-	from = Vec3(11 * cos(time), 5, 11 * sinf(time));
+	if (win.keys['W']) {
+		from = from + Vec3(0, 0, dt);
+	}
+	else if (win.keys['S']) {
+		from = from + Vec3(0, 0, -dt);
+	}
+	if (win.keys['A']) {
+		from = from + Vec3(dt, 0, 0);
+	}
+	else if (win.keys['D']) {
+		from = from + Vec3(-dt, 0, 0);
+	}
+	to = from + Vec3(0, 0, 1);
 
 	update_vp();
 }

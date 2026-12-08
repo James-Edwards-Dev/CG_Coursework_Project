@@ -5,12 +5,13 @@
 
 #include "Vectors.h"
 #include "Maths.h"
+#include "Window.h"
 
 class Camera
 {
 public:
-	Vec3 from = Vec3(10.0f, 5.0f, 0.0f);
-	Vec3 to = Vec3(0, 1, 0);
+	Vec3 from = Vec3(0, 0, -10);
+	Vec3 to = from + Vec3(0, 0, 1);
 	Vec3 up = Vec3(0, 1, 0);
 
 	float aspect = 1.0;
@@ -21,7 +22,7 @@ public:
 	Matrix vp;
 
 	Camera();
-	void update(float time);
+	void update(Window& win, float dt);
 
 private:
 	void update_vp();
