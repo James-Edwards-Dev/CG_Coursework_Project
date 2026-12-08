@@ -1,7 +1,19 @@
 #include "Camera.h"
 
-Camera::Camera()
+void Camera::set_location(Vec3 location)
 {
+	from = location;
+	to = from + Vec3(0, 0, 1);
+}
+
+Camera::Camera(float width, float height, Vec3 location, float fov_degrees, float n, float f)
+: aspect(width / height), fov(fov_degrees * (M_PI / 180.0f))
+{
+	this->n = n;
+	this->f = f;
+
+	set_location(location);
+
 	update_vp();
 }
 
