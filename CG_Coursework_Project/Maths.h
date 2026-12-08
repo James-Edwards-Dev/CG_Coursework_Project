@@ -2,6 +2,7 @@
 
 #define _USE_MATH_DEFINES
 #include <cmath>
+#include <minmax.h>
 #include <iostream>
 #include "Vectors.h"
 
@@ -287,6 +288,14 @@ public:
 		float theta = angle_between(other);
 		return *this * (sin(theta * (1 - t)) / sin(theta)) + other * (sin(theta * t) / sin(theta));
 	}
+	Quaternion slerp(Quaternion a, Quaternion b, float t) {
+		if (Quaternion().dot(b) < 0.0f) {
+			b = -b;
+		}
+
+		float theta = Quaternion().angle_between(b);
+		return a * (sin(theta * (1 - t)) / sin(theta)) + b * (sin(theta * t) / sin(theta));
+	}
 	Matrix toMatrix() {
 		float aa = a * a, ab = a * b, ac = a * c;
 		float bb = b * b, bc = b * c, cc = c * c;
@@ -299,3 +308,4 @@ public:
 		return m;
 	}
 };
+

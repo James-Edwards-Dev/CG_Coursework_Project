@@ -98,6 +98,9 @@
     <ClInclude Include="Camera.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Animation.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="PixelShader.hlsl">
@@ -120,6 +123,9 @@
     </None>
     <None Include="Models\Containers.gem">
       <Filter>Models</Filter>
+    </None>
+    <None Include="AnimatedObject.hlsl">
+      <Filter>Shaders</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>

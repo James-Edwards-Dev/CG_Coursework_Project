@@ -151,6 +151,7 @@
     <ClCompile Include="Window.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Animation.h" />
     <ClInclude Include="Camera.h" />
     <ClInclude Include="Colours.h" />
     <ClInclude Include="ConstantBuffer.h" />
@@ -201,6 +202,11 @@
     <Image Include="Models\Textures\White_Base_color_alb.png" />
     <Image Include="Models\Textures\White_Base_color_nh.png" />
     <Image Include="Models\Textures\White_Base_color_rmax.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="AnimatedObject.hlsl">
+      <FileType>Document</FileType>
+    </None>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

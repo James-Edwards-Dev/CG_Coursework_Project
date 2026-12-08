@@ -59,6 +59,12 @@ void Mesh::init(Core* core, std::vector<STATIC_VERTEX> vertices, std::vector<uns
 	inputLayoutDesc = VertexLayoutCache::getStaticLayout();
 }
 
+void Mesh::init(Core* core, std::vector<ANIMATED_VERTEX> vertices, std::vector<unsigned int> indices)
+{
+	init(core, &vertices[0], sizeof(ANIMATED_VERTEX), vertices.size(), &indices[0], indices.size());
+	inputLayoutDesc = VertexLayoutCache::getAnimatedLayout();
+}
+
 void Mesh::draw(Core* core)
 {
 	core->getCommandList()->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);

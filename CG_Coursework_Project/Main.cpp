@@ -14,9 +14,192 @@
 #include "StaticObject.h"
 #include "Camera.h"
 
+#include "Animation.h"
+#include "GEMLoader.h"
+
 extern "C" {
 	_declspec (dllexport) DWORD NvOptimusEnablement = 0x00000001;
 }
+
+// In main "for the moment"
+class AnimatedModel {
+public:
+	std::vector<Mesh> meshes;
+	Animation animation;
+
+	ID3DBlob* vertexShader;
+	ID3DBlob* pixelShader;
+
+	PSOManager psos;
+
+	std::string vertexShaderStr;
+	std::string pixelShaderStr;
+
+	std::vector<ConstantBuffer> vsConstantBuffers;
+	std::vector<ConstantBuffer> psConstantBuffers;
+
+	AnimationInstance instance;
+
+	Matrix world;
+
+	AnimatedModel(Core* core, std::string filename) {
+		GEMLoader::GEMModelLoader loader;
+		std::vector <GEMLoader::GEMMesh> gemmeshes;
+		GEMLoader::GEMAnimation gemanimation;
+		loader.load(filename, gemmeshes, gemanimation);
+		for (int i = 0; i < gemmeshes.size(); i++) {
+			Mesh mesh;
+			std::vector <ANIMATED_VERTEX > vertices;
+			for (int j = 0; j < gemmeshes[i].verticesAnimated.size(); j++) {
+				ANIMATED_VERTEX v;
+				memcpy(&v, &gemmeshes[i].verticesAnimated[j], sizeof(ANIMATED_VERTEX));
+				vertices.push_back(v);
+			}
+			mesh.init(core, vertices, gemmeshes[i].indices);
+			meshes.push_back(mesh);
+		}
+		// Load bones
+		for (int i = 0; i < gemanimation.bones.size(); i++)
+		{
+			Bone bone;
+			bone.name = gemanimation.bones[i].name;
+			memcpy(&bone.offset, &gemanimation.bones[i].offset, 16 * sizeof(float));
+			bone.parentIndex = gemanimation.bones[i].parentIndex;
+			animation.skeleton.bones.push_back(bone);
+		}
+		// Load animation data
+		for (int i = 0; i < gemanimation.animations.size(); i++)
+		{
+			std::string name = gemanimation.animations[i].name;
+			AnimationSequence aseq;
+			aseq.ticksPerSecond = gemanimation.animations[i].ticksPerSecond;
+			for (int n = 0; n < gemanimation.animations[i].frames.size(); n++)
+			{
+				AnimationFrame frame;
+				for (int index = 0; index < gemanimation.animations[i].frames[n].positions.size(); index++)
+				{
+					Vec3 p;
+					Quaternion q;
+					Vec3 s;
+					memcpy(&p, &gemanimation.animations[i].frames[n].positions[index], sizeof(Vec3));
+					frame.positions.push_back(p);
+					memcpy(&q, &gemanimation.animations[i].frames[n].rotations[index], sizeof(Quaternion));
+					frame.rotations.push_back(q);
+					memcpy(&s, &gemanimation.animations[i].frames[n].scales[index], sizeof(Vec3));
+					frame.scales.push_back(s);
+				}
+				aseq.frames.push_back(frame);
+			}
+			animation.animations.insert({ name, aseq });
+		}
+		instance.init(&animation, "run");
+		init(core);
+	}
+
+	void init(Core* core) {
+		load_shaders(core);
+
+		psos.createPSO(core, "AnimatedObject", vertexShader, pixelShader, meshes[0].inputLayoutDesc);
+	}
+
+	void load_shaders(Core* core) {
+		vertexShaderStr = read_file("./AnimatedObject.hlsl");
+		pixelShaderStr = read_file("./StaticObjectPixel.hlsl");
+
+		ID3DBlob* status;
+		HRESULT hr = D3DCompile(vertexShaderStr.c_str(), strlen(vertexShaderStr.c_str()), NULL,
+			NULL, NULL, "VS", "vs_5_0", 0, 0, &vertexShader, &status);
+
+		if (FAILED(hr)) {
+			MessageBoxA(NULL, (char*)status->GetBufferPointer(), "Vertex shader compilation failed", 0);
+		}
+
+		hr = D3DCompile(pixelShaderStr.c_str(), strlen(pixelShaderStr.c_str()), NULL, NULL,
+			NULL, "PS", "ps_5_0", 0, 0, &pixelShader, &status);
+
+		if (FAILED(hr)) {
+			MessageBoxA(NULL, (char*)status->GetBufferPointer(), "Pixel shader compilation failed", 0);
+		}
+
+		reflectShader(core, vertexShader, vsConstantBuffers);
+		reflectShader(core, pixelShader, psConstantBuffers);
+	}
+	void reflectShader(Core* core, ID3DBlob* shader, std::vector<ConstantBuffer>& constantBuffers)
+	{
+		ID3D12ShaderReflection* reflection;
+		D3DReflect(shader->GetBufferPointer(), shader->GetBufferSize(), IID_PPV_ARGS(&reflection));
+		D3D12_SHADER_DESC desc;
+		reflection->GetDesc(&desc);
+
+		for (int i = 0; i < desc.ConstantBuffers; i++) {
+			ConstantBuffer buffer;
+			ID3D12ShaderReflectionConstantBuffer* constantBuffer = reflection->GetConstantBufferByIndex(i);
+			D3D12_SHADER_BUFFER_DESC cbDesc;
+			constantBuffer->GetDesc(&cbDesc);
+			buffer.name = cbDesc.Name;
+			unsigned int totalSize = 0;
+
+			for (int j = 0; j < cbDesc.Variables; j++) {
+				ID3D12ShaderReflectionVariable* var = constantBuffer->GetVariableByIndex(j);
+				D3D12_SHADER_VARIABLE_DESC vDesc;
+				var->GetDesc(&vDesc);
+				ConstantBufferVariable bufferVariable;
+				bufferVariable.offset = vDesc.StartOffset;
+				bufferVariable.size = vDesc.Size;
+				buffer.constantBufferData.insert({ vDesc.Name , bufferVariable });
+				totalSize += bufferVariable.size;
+			}
+			buffer.init(core, totalSize);
+			constantBuffers.push_back(buffer);
+		}
+
+		//for (int i = 0; i < desc.BoundResources; i++)
+		//{
+		//	D3D12_SHADER_INPUT_BIND_DESC bindDesc;
+		//	reflection->GetResourceBindingDesc(i, &bindDesc);
+		//	if (bindDesc.Type == D3D_SIT_TEXTURE)
+		//	{
+		//		textureBindPoints.insert({ bindDesc.Name , bindDesc.BindPoint });
+		//	}
+		//}
+	}
+
+	std::string read_file(std::string filename) {
+		std::ifstream file(filename);
+		std::stringstream buffer;
+		buffer << file.rdbuf();
+		return buffer.str();
+	}
+
+	void apply(Core* core)
+	{
+		for (int i = 0; i < vsConstantBuffers.size(); i++)
+		{
+			core->getCommandList()->SetGraphicsRootConstantBufferView(0, vsConstantBuffers[i].getGPUAddress());
+			vsConstantBuffers[i].next();
+		}
+		for (int i = 0; i < psConstantBuffers.size(); i++)
+		{
+			core->getCommandList()->SetGraphicsRootConstantBufferView(1, psConstantBuffers[i].getGPUAddress());
+			psConstantBuffers[i].next();
+		}
+	}
+	void draw(Core* core, Camera& camera, float dt)
+	{
+		instance.update("run", dt);
+		core->beginRenderPass();
+
+		vsConstantBuffers[0].update("W", &world);
+		vsConstantBuffers[0].update("VP", &camera.vp);
+		vsConstantBuffers[0].update("bones", instance.matrices);
+
+		apply(core);
+		psos.bind(core, "AnimatedObject");
+		for (int i = 0; i < meshes.size(); i++) {
+			meshes[i].draw(core);
+		}
+	}
+};
 
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nCmdShow) 
 {
@@ -39,6 +222,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	StaticMesh sm_tree(&core, texture_manager, "./Models/Containers.gem");
 	sm_tree.world = Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
 
+	AnimatedModel trex(&core, "./Models/TRex.gem");
+
 	float time = 0;
 
 	float dt = 0;
@@ -56,7 +241,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		//cube.draw(&core, time);
 		//plane.draw(&core, time);
 		//sphere.draw(&core, time);
-		sm_tree.draw(&core, texture_manager, camera);
+		trex.draw(&core, camera, dt);
+		//sm_tree.draw(&core, texture_manager, camera);
 
 		win.processMessages();
 		if (win.keys[VK_ESCAPE]) break;
