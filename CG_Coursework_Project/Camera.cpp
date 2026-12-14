@@ -1,5 +1,7 @@
 #include "Camera.h"
 
+#include <algorithm>
+
 void Camera::set_location(Vec3 location)
 {
 	from = location;
@@ -35,15 +37,16 @@ void Camera::update(Window& win, float dt)
 	if (win.keys[VK_LEFT]) {
 		rotation.y += dt;
 	}
-	else if (win.keys[VK_RIGHT]) {
+	if (win.keys[VK_RIGHT]) {
 		rotation.y -= dt;
 	}
 	if (win.keys[VK_UP]) {
 		rotation.x += dt;
 	}
-	else if (win.keys[VK_DOWN]) {
+	if (win.keys[VK_DOWN]) {
 		rotation.x -= dt;
 	}
+	rotation.x = std::clamp(rotation.x, -1.5f, 1.5f); // 1.5f is approximately 85 degrees in radians 
 
 	Vec3 to_offset(
 		cos(rotation.x) * sin(rotation.y), 
