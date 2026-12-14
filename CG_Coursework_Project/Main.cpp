@@ -232,7 +232,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	Window win(WIDTH, HEIGHT, "My Window");
 	Core core(win.hwnd, win.width, win.height);
 
-	Camera camera;
+	Camera camera(WIDTH, HEIGHT, Vec3(0.f, 0.f, -10.f));
 
 	//Cube cube(&core);
 	//Plane plane(&core);
@@ -257,7 +257,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		dt = timer.dt();
 		time += dt;
 
-		camera.update(time);
+		camera.update(win, dt);
 		
 		core.beginFrame();
 

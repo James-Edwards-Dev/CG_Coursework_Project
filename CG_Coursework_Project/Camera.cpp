@@ -1,13 +1,37 @@
 #include "Camera.h"
 
-Camera::Camera()
+void Camera::set_location(Vec3 location)
 {
+	from = location;
+	to = from + Vec3(0, 0, 1);
+}
+
+Camera::Camera(float width, float height, Vec3 location, float fov_degrees, float n, float f)
+: aspect(width / height), fov(fov_degrees * (M_PI / 180.0f))
+{
+	this->n = n;
+	this->f = f;
+
+	set_location(location);
+
 	update_vp();
 }
 
-void Camera::update(float time)
+void Camera::update(Window& win, float dt)
 {
-	from = Vec3(11 * cos(time), 5, 11 * sinf(time));
+	if (win.keys['W']) {
+		from = from + Vec3(0, 0, dt);
+	}
+	else if (win.keys['S']) {
+		from = from + Vec3(0, 0, -dt);
+	}
+	if (win.keys['A']) {
+		from = from + Vec3(dt, 0, 0);
+	}
+	else if (win.keys['D']) {
+		from = from + Vec3(-dt, 0, 0);
+	}
+	to = from + Vec3(0, 0, 1);
 
 	update_vp();
 }
