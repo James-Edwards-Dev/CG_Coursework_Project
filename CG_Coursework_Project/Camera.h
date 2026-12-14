@@ -16,6 +16,8 @@ protected:
 
 	Vec3 rotation;
 
+	float move_speed = 10.f;
+
 public:
 	void set_location(Vec3 location);
 

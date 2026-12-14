@@ -111,6 +111,11 @@ public:
 		float len = 1.0f / length();
 		return Vec3(x * len, y * len, z * len);
 	}
+	// Normalize for when length is already known
+	Vec3 normalize(float length) {
+		float len = 1.0f / length;
+		return Vec3(x * len, y * len, z * len);
+	}
 	float normalize_GetLength()
 	{
 		float length = this->length();

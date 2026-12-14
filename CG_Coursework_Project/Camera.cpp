@@ -21,37 +21,30 @@ Camera::Camera(float width, float height, Vec3 location, float fov_degrees, floa
 
 void Camera::update(Window& win, float dt)
 {
-	if (win.keys['W']) {
-		from = from + Vec3(0, 0, dt);
-	}
-	else if (win.keys['S']) {
-		from = from + Vec3(0, 0, -dt);
-	}
-	if (win.keys['A']) {
-		from = from + Vec3(dt, 0, 0);
-	}
-	else if (win.keys['D']) {
-		from = from + Vec3(-dt, 0, 0);
-	}
-	
-	if (win.keys[VK_LEFT]) {
-		rotation.y += dt;
-	}
-	if (win.keys[VK_RIGHT]) {
-		rotation.y -= dt;
-	}
-	if (win.keys[VK_UP]) {
-		rotation.x += dt;
-	}
-	if (win.keys[VK_DOWN]) {
-		rotation.x -= dt;
-	}
+	if (win.keys[VK_LEFT]) { rotation.y += dt; }
+	if (win.keys[VK_RIGHT]) { rotation.y -= dt; }
+	if (win.keys[VK_UP]) { rotation.x += dt; }
+	if (win.keys[VK_DOWN]) { rotation.x -= dt; }
 	rotation.x = std::clamp(rotation.x, -1.5f, 1.5f); // 1.5f is approximately 85 degrees in radians 
 
 	Vec3 to_offset(
 		cos(rotation.x) * sin(rotation.y), 
 		sin(rotation.x), 
 		cos(rotation.x) * cos(rotation.y));
+
+	Vec3 forward(sin(rotation.y), 0.f, cos(rotation.y));
+	Vec3 right(cos(rotation.y), 0.f, -sin(rotation.y));
+
+	Vec3 move;
+	if (win.keys['W']) { move = move + forward; }
+	if (win.keys['S']) { move = move - forward; }
+	if (win.keys['D']) { move = move - right; }
+	if (win.keys['A']) { move = move + right; }
+
+	float move_length = move.length();
+	if (move_length > 0.0f) {
+		from = from + move.normalize(move_length) * dt * move_speed;
+	}
 	to = from + to_offset;
 
 	update_vp();
