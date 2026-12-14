@@ -14,6 +14,8 @@ protected:
 	Vec3 to;
 	Vec3 up = Vec3(0, 1, 0);
 
+	Vec3 rotation;
+
 public:
 	void set_location(Vec3 location);
 

@@ -31,7 +31,14 @@ void Camera::update(Window& win, float dt)
 	else if (win.keys['D']) {
 		from = from + Vec3(-dt, 0, 0);
 	}
-	to = from + Vec3(0, 0, 1);
+	
+	if (win.keys[VK_LEFT]) {
+		rotation += Vec3(0, dt, 0);
+	}
+	else if (win.keys[VK_RIGHT]) {
+		rotation -= Vec3(0, dt, 0);
+	}
+	to = from + Vec3(sin(rotation.y), 0, cos(rotation.y));
 
 	update_vp();
 }
