@@ -34,7 +34,7 @@ public:
 		return ((p1 * (1.0f - t)) + (p2 * t));
 	}
 	Quaternion interpolate(Quaternion q1, Quaternion q2, float t) {
-		return Quaternion().slerp(q1, q2, t); // May want to refactor this
+		return Quaternion::slerp(q1, q2, t);
 	}
 	float duration() {
 		return ((float)frames.size() / ticksPerSecond);

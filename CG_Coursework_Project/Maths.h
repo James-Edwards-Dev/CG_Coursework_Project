@@ -230,29 +230,29 @@ public:
 	union
 	{
 		float q[4];
-		struct { float a, b, c, d; };
+		struct { float x, y, z, w; };
 	};
-	Quaternion() : a(0), b(0), c(0), d(0) {}
+	Quaternion() : x(0), y(0), z(0), w(1) {}
 	Quaternion(float a, float b, float c, float d) {
-		this->a = a;
-		this->b = b;
-		this->c = c;
-		this->d = d;
+		this->x = a;
+		this->y = b;
+		this->z = c;
+		this->w = d;
 	}
 	Quaternion operator +(const Quaternion& other) const {
 		Quaternion result;
-		result.a = a + other.a;
-		result.b = b + other.b;
-		result.c = c + other.c;
-		result.d = d + other.d;
+		result.x = x + other.x;
+		result.y = y + other.y;
+		result.z = z + other.z;
+		result.w = w + other.w;
 		return result;
 	}
 	Quaternion operator *(const Quaternion& other) const {
 		Quaternion result;
-		result.d = d * other.d - a * other.a - b * other.b - c * other.c;
-		result.a = d * other.a + a * other.d + b * other.c - c * other.b;
-		result.b = d * other.b - a * other.c + b * other.d + c * other.a;
-		result.c = d * other.c + a * other.b - b * other.a + c * other.d;
+		result.w = w * other.w - x * other.x - y * other.y - z * other.z;
+		result.x = w * other.x + x * other.w + y * other.z - z * other.y;
+		result.y = w * other.y - x * other.z + y * other.w + z * other.x;
+		result.z = w * other.z + x * other.y - y * other.x + z * other.w;
 		return result;
 	}
 	Quaternion& operator *=(const Quaternion& other) {
@@ -261,10 +261,10 @@ public:
 	}
 	Quaternion operator *(const float& scalar) const {
 		Quaternion result;
-		result.a = a * scalar;
-		result.b = b * scalar;
-		result.c = c * scalar;
-		result.d = d * scalar;
+		result.x = x * scalar;
+		result.y = y * scalar;
+		result.z = z * scalar;
+		result.w = w * scalar;
 		return result;
 	}
 	Quaternion operator - () const
@@ -272,39 +272,71 @@ public:
 		return Quaternion(-q[0], -q[1], -q[2], -q[3]);
 	}
 	float dot(const Quaternion& other) const {
-		return d * other.d + a * other.a + b * other.b + c * other.c;
+		return w * other.w + x * other.x + y * other.y + z * other.z;
 	}
 	float magnitude() const {
-		return sqrt(d * d + a * a + b * b + c * c);
+		return sqrt(w * w + x * x + y * y + z * z);
 	}
 	float angle_between(const Quaternion& other) const {
 		return acos(dot(other));
 	}
-	Quaternion slerp(Quaternion other, float t) const {
+	Quaternion normalize() const {
+		float mag = magnitude();
+		if (mag > 0.0f) {
+			float inverse_mag = 1.0f / mag;
+			return *this * inverse_mag;
+		}
+		return Quaternion();
+	}
+	Quaternion lerp(Quaternion other, float t) const {
 		if (dot(other) < 0.0f) {
 			other = -other;
+		}
+		return *this * (1.0f - t) + other * t;
+	}
+	static Quaternion lerp(const Quaternion& from, const Quaternion& to, float t) {
+		return from.lerp(to, t);
+	}
+
+	Quaternion slerp(Quaternion other, float t) const {
+		float cosTheta = dot(other);
+
+		if (abs(cosTheta) > 0.99f) {
+			return lerp(other, t).normalize();
+		}
+
+		if (cosTheta < 0.0f) {
+			other = -other;
+			cosTheta = -cosTheta;
 		}
 
 		float theta = angle_between(other);
 		return *this * (sin(theta * (1 - t)) / sin(theta)) + other * (sin(theta * t) / sin(theta));
 	}
-	Quaternion slerp(Quaternion a, Quaternion b, float t) {
-		if (Quaternion().dot(b) < 0.0f) {
-			b = -b;
-		}
-
-		float theta = Quaternion().angle_between(b);
-		return a * (sin(theta * (1 - t)) / sin(theta)) + b * (sin(theta * t) / sin(theta));
+	static Quaternion slerp(const Quaternion& from, const Quaternion& to, float t) {
+		return from.slerp(to, t);
 	}
 	Matrix toMatrix() {
-		float aa = a * a, ab = a * b, ac = a * c;
-		float bb = b * b, bc = b * c, cc = c * c;
-		float da = d * a, db = d * b, dc = d * c;
+		float xx = x * x;
+		float xy = x * y; 
+		float xz = x * z;
+		float yy = y * y;
+		float yz = y * z;
+		float zz = z * z;
+		float wx = w * x; 
+		float wy = w * y; 
+		float wz = w * z;
+
 		Matrix m;
-		m[0] = 1 - 2 * (bb + cc); m[1] = 2 * (ab - dc); m[2] = 2 * (ac + db); m[3] = 0;
-		m[4] = 2 * (ab + dc); m[5] = 1 - 2 * (aa + cc); m[6] = 2 * (bc - da); m[7] = 0;
-		m[8] = 2 * (ac - db); m[9] = 2 * (bc + da); m[10] = 1 - 2 * (aa + bb); m[11] = 0;
-		m[12] = m[13] = m[14] = 0; m[15] = 1;
+		m[0] = 1 - 2 * (yy + zz); 
+		m[1] = 2 * (xy - wz); 
+		m[2] = 2 * (xz + wy); 
+		m[4] = 2 * (xy + wz); 
+		m[5] = 1 - 2 * (xx + zz); 
+		m[6] = 2 * (yz - wx); 
+		m[8] = 2 * (xz - wy); 
+		m[9] = 2 * (yz + wx); 
+		m[10] = 1 - 2 * (xx + yy); 
 		return m;
 	}
 };
