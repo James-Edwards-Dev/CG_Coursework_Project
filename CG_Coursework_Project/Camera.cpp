@@ -33,12 +33,23 @@ void Camera::update(Window& win, float dt)
 	}
 	
 	if (win.keys[VK_LEFT]) {
-		rotation += Vec3(0, dt, 0);
+		rotation.y += dt;
 	}
 	else if (win.keys[VK_RIGHT]) {
-		rotation -= Vec3(0, dt, 0);
+		rotation.y -= dt;
 	}
-	to = from + Vec3(sin(rotation.y), 0, cos(rotation.y));
+	if (win.keys[VK_UP]) {
+		rotation.x += dt;
+	}
+	else if (win.keys[VK_DOWN]) {
+		rotation.x -= dt;
+	}
+
+	Vec3 to_offset(
+		cos(rotation.x) * sin(rotation.y), 
+		sin(rotation.x), 
+		cos(rotation.x) * cos(rotation.y));
+	to = from + to_offset;
 
 	update_vp();
 }
