@@ -30,7 +30,6 @@ public:
 	std::vector<ConstantBuffer> psConstantBuffers;
 
 	Matrix world;
-	Matrix vp;
 
 	std::vector<Mesh*> meshes;
 
