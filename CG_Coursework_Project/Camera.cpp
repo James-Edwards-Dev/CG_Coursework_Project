@@ -43,7 +43,7 @@ void Camera::update(Window& win, float dt)
 
 	float move_length = move.length();
 	if (move_length > 0.0f) {
-		from = from + move.normalize(move_length) * dt * move_speed;
+		from += move.normalize(move_length) * dt * move_speed;
 	}
 	to = from + to_offset;
 

@@ -232,11 +232,11 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	Window win(WIDTH, HEIGHT, "My Window");
 	Core core(win.hwnd, win.width, win.height);
 
-	Camera camera(WIDTH, HEIGHT, Vec3(0.f, 0.f, -10.f));
+	Camera camera(WIDTH, HEIGHT, Vec3(0.f, 1.f, -10.f));
 
 	//Cube cube(&core);
 	Plane plane(&core, texture_manager, "./Models/Textures/Textures1_alb.png");
-	plane.world = Matrix::scaling(Vec3(10.f, 1.f, 10.f)) * Matrix::translation(Vec3(0.f, -0.5f, 0.f));
+	plane.world = Matrix::scaling(Vec3(10.f, 1.f, 10.f));
 
 
 	//Sphere sphere(&core);
