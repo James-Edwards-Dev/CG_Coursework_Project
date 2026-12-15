@@ -92,6 +92,16 @@ public:
 
 		return matrix;
 	}
+	static Matrix scaling(float scalar)
+	{
+		Matrix matrix;
+
+		matrix.a[0][0] = scalar;
+		matrix.a[1][1] = scalar;
+		matrix.a[2][2] = scalar;
+
+		return matrix;
+	}
 	Matrix rotation_x(float angle) {
 		Matrix matrix;
 		matrix.a[1][1] = cos(angle);

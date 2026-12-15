@@ -177,7 +177,7 @@ public:
 class Plane : public StaticObject
 {
 public:
-	Plane(Core* core);
+	Plane(Core* core, TextureManager&, std::string texture_filename);
 };
 
 class Cube : public StaticObject

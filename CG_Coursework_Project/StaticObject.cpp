@@ -1,7 +1,7 @@
 #include "StaticObject.h"
 #include "GEMLoader.h"
 
-Plane::Plane(Core* core) : StaticObject()
+Plane::Plane(Core* core, TextureManager& texture_manager, std::string texture_filename) : StaticObject()
 {
 	std::vector <STATIC_VERTEX > vertices;
 	vertices.push_back(addVertex(Vec3(-1, 0, -1), Vec3(0, 1, 0), 0, 0));
@@ -11,6 +11,9 @@ Plane::Plane(Core* core) : StaticObject()
 	std::vector <unsigned int > indices;
 	indices.push_back(2); indices.push_back(1); indices.push_back(0);
 	indices.push_back(1); indices.push_back(2); indices.push_back(3);
+
+	textureFilenames.push_back(texture_filename);
+	texture_manager.load_texture(core, texture_filename);
 
 	init(core, vertices, indices);
 }

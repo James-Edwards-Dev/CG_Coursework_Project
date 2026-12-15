@@ -235,13 +235,15 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	Camera camera(WIDTH, HEIGHT, Vec3(0.f, 0.f, -10.f));
 
 	//Cube cube(&core);
-	//Plane plane(&core);
+	Plane plane(&core, texture_manager, "./Models/Textures/Textures1_alb.png");
+	plane.world = Matrix::scaling(Vec3(10.f, 1.f, 10.f)) * Matrix::translation(Vec3(0.f, -0.5f, 0.f));
+
+
 	//Sphere sphere(&core);
 	//plane.world = Matrix::translation(Vec3(-5.f, 0, 0));
 	//sphere.world = Matrix::translation(Vec3(5.f, 0, 0));
 
 	//StaticMesh sm_tree(&core, texture_manager, "./Models/Containers.gem");
-	//sm_tree.world = Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
 
 	AnimatedModel trex(&core, texture_manager, "./Models/TRex.gem");
 	trex.world = Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
@@ -262,7 +264,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		core.beginFrame();
 
 		//cube.draw(&core, time);
-		//plane.draw(&core, time);
+		plane.draw(&core, texture_manager, camera);
 		//sphere.draw(&core, time);
 		trex.draw(&core, texture_manager, camera, dt);
 		//sm_tree.draw(&core, texture_manager, camera);
