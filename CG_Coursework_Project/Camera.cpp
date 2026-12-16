@@ -21,8 +21,8 @@ Camera::Camera(float width, float height, Vec3 location, float fov_degrees, floa
 
 void Camera::update(Window& win, float dt)
 {
-	if (win.keys[VK_LEFT]) { rotation.y += dt; }
-	if (win.keys[VK_RIGHT]) { rotation.y -= dt; }
+	if (win.keys[VK_LEFT]) { rotation.y += dt * 2; }
+	if (win.keys[VK_RIGHT]) { rotation.y -= dt * 2; }
 	if (win.keys[VK_UP]) { rotation.x += dt; }
 	if (win.keys[VK_DOWN]) { rotation.x -= dt; }
 	rotation.x = std::clamp(rotation.x, -1.5f, 1.5f); // 1.5f is approximately 85 degrees in radians 
