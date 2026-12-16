@@ -214,8 +214,9 @@ public:
 		vsConstantBuffers[0].update("VP", &camera.vp);
 		vsConstantBuffers[0].update("bones", instance.matrices);
 
-		psConstantBuffers[0].update("INTENSITY", &lightingManager.ambient_light.intensity);
-		psConstantBuffers[0].update("COLOUR", &lightingManager.ambient_light.colour);
+		psConstantBuffers[0].update("INTENSITY", &lightingManager.directional_light.intensity);
+		psConstantBuffers[0].update("COLOUR", &lightingManager.directional_light.colour);
+		psConstantBuffers[0].update("DIRECTION", &lightingManager.directional_light.direction);
 
 		apply(core);
 		psos.bind(core, "AnimatedObject");
@@ -229,8 +230,14 @@ public:
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nCmdShow) 
 {
 	TextureManager texture_manager;
+
+	Directional_Light directional_light;
+	directional_light.intensity = 1.5f;
+	directional_light.colour = Vec3(1, 1, 1);
+	directional_light.direction = Vec3(0.5f, -1.0f, 0.5);
+
 	LightingManager lighting_manager;
-	lighting_manager.init(1, { 0.5, 1, 1 });
+	lighting_manager.init(directional_light);
 
 	float WIDTH = 1024;
 	float HEIGHT = 1024;

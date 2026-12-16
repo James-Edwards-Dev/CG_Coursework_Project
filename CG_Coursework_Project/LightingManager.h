@@ -2,20 +2,20 @@
 
 #include "Vectors.h"
 
-struct Ambient_Light
+struct Directional_Light
 {
 	float intensity;
 	Vec3 colour;
+	Vec3 direction;
 };
 
 class LightingManager 
 {
 public:
-	Ambient_Light ambient_light;
+	Directional_Light directional_light;
 	
-	void init(float ambient_light_intensity, Vec3 ambient_light_colour)
+	void init(Directional_Light& directional_light)
 	{
-		ambient_light.intensity = ambient_light_intensity;
-		ambient_light.colour = ambient_light_colour;
+		this->directional_light = directional_light;
 	}
 };
