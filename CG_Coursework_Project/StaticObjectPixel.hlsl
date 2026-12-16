@@ -1,4 +1,10 @@
 
+cbuffer AmbientLightBuffer : register(b0)
+{
+    float INTENSITY;
+    float3 COLOUR;
+};
+
 Texture2D tex : register(t0);
 SamplerState samplerLinear : register(s0);
 
@@ -12,11 +18,8 @@ struct PS_INPUT
 
 float4 PS(PS_INPUT input) : SV_Target0
 {
-    float4 colour = tex.Sample(samplerLinear, input.TexCoords);
+    float4 albedo = tex.Sample(samplerLinear, input.TexCoords);
+    float3 lit = albedo.rgb * INTENSITY * COLOUR;
     
-    //if (colour.a < 0.5)
-    //{
-    //    discard;
-    //}
-    return float4(colour.rgb, 1.0);
+    return float4(lit, 1.0);
 }

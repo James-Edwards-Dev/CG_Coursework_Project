@@ -16,6 +16,7 @@
 
 #include "Animation.h"
 #include "GEMLoader.h"
+#include "LightingManager.h"
 
 extern "C" {
 	_declspec (dllexport) DWORD NvOptimusEnablement = 0x00000001;
@@ -204,7 +205,7 @@ public:
 			psConstantBuffers[i].next();
 		}
 	}
-	void draw(Core* core, const TextureManager& texture_manager, Camera& camera, float dt)
+	void draw(Core* core, const TextureManager& texture_manager, LightingManager& lightingManager, Camera& camera, float dt)
 	{
 		instance.update("Run", dt);
 		core->beginRenderPass();
@@ -212,6 +213,9 @@ public:
 		vsConstantBuffers[0].update("W", &world);
 		vsConstantBuffers[0].update("VP", &camera.vp);
 		vsConstantBuffers[0].update("bones", instance.matrices);
+
+		psConstantBuffers[0].update("INTENSITY", &lightingManager.ambient_light.intensity);
+		psConstantBuffers[0].update("COLOUR", &lightingManager.ambient_light.colour);
 
 		apply(core);
 		psos.bind(core, "AnimatedObject");
@@ -225,6 +229,8 @@ public:
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nCmdShow) 
 {
 	TextureManager texture_manager;
+	LightingManager lighting_manager;
+	lighting_manager.init(1, { 0.5, 1, 1 });
 
 	float WIDTH = 1024;
 	float HEIGHT = 1024;
@@ -235,8 +241,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	Camera camera(WIDTH, HEIGHT, Vec3(0.f, 1.f, -10.f));
 
 	//Cube cube(&core);
-	Plane plane(&core, texture_manager, "./Models/Textures/Textures1_alb.png");
-	plane.world = Matrix::scaling(Vec3(10.f, 1.f, 10.f));
+	//Plane plane(&core, texture_manager, "./Models/Textures/Textures1_alb.png");
+	//plane.world = Matrix::scaling(Vec3(10.f, 1.f, 10.f));
 
 
 	//Sphere sphere(&core);
@@ -247,7 +253,6 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 
 	AnimatedModel trex(&core, texture_manager, "./Models/TRex.gem");
 	trex.world = Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
-
 
 	float time = 0;
 
@@ -264,9 +269,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		core.beginFrame();
 
 		//cube.draw(&core, time);
-		plane.draw(&core, texture_manager, camera);
+		//plane.draw(&core, texture_manager, camera);
 		//sphere.draw(&core, time);
-		trex.draw(&core, texture_manager, camera, dt);
+		trex.draw(&core, texture_manager, lighting_manager, camera, dt);
 		//sm_tree.draw(&core, texture_manager, camera);
 
 		win.processMessages();
