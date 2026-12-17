@@ -147,7 +147,6 @@
     <ClCompile Include="MeshObject.cpp" />
     <ClCompile Include="Object.cpp" />
     <ClCompile Include="PrimativeObject.cpp" />
-    <ClCompile Include="StaticObject.cpp" />
     <ClCompile Include="PSOManager.cpp" />
     <ClCompile Include="Texture.cpp" />
     <ClCompile Include="Vectors.cpp" />
@@ -167,7 +166,6 @@
     <ClInclude Include="MeshObject.h" />
     <ClInclude Include="Object.h" />
     <ClInclude Include="PrimativeObject.h" />
-    <ClInclude Include="StaticObject.h" />
     <ClInclude Include="PSOManager.h" />
     <ClInclude Include="stb_image.h" />
     <ClInclude Include="Texture.h" />
