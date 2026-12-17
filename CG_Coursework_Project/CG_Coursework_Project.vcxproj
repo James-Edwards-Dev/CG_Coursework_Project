@@ -174,7 +174,7 @@
     <ClInclude Include="Window.h" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Models\acacia_003.gem" />
+    <None Include="Models\beech.gem" />
     <None Include="Models\Containers.gem" />
     <None Include="Models\TRex.gem" />
     <None Include="PixelShader.hlsl" />
@@ -189,6 +189,10 @@
     </None>
   </ItemGroup>
   <ItemGroup>
+    <Image Include="Models\Textures\bark01_ALB.png" />
+    <Image Include="Models\Textures\bark01_NH.png" />
+    <Image Include="Models\Textures\beech leaf_ALB.png" />
+    <Image Include="Models\Textures\beech leaf_NH.png" />
     <Image Include="Models\Textures\Blue_Base_color_alb.png" />
     <Image Include="Models\Textures\Blue_Base_color_nh.png" />
     <Image Include="Models\Textures\Blue_Base_color_rmax.png" />
@@ -211,6 +215,15 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="AnimatedObject.hlsl">
+      <FileType>Document</FileType>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="AlphaTestedObjectPS.hlsl">
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
       <FileType>Document</FileType>
     </None>
   </ItemGroup>

@@ -50,6 +50,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	AnimatedMeshObject trex(&core, texture_manager, "./Models/TRex.gem");
 	trex.world = Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
 
+	InstancedTrees beech_trees(&core, texture_manager, "./Models/beech.gem");
+	beech_trees.world = Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
+
 	float time = 0;
 
 	float dt = 0;
@@ -65,7 +68,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		core.beginFrame();
 
 		plane.draw(&core, texture_manager, lighting_manager, camera);
-		trex.draw(&core, texture_manager, lighting_manager, camera, dt);
+		beech_trees.draw(&core, texture_manager, lighting_manager, camera);
+		//trex.draw(&core, texture_manager, lighting_manager, camera, dt);
 
 		win.processMessages();
 		if (win.keys[VK_ESCAPE]) break;

@@ -30,3 +30,8 @@ protected:
 	virtual void update_vs_constant_buffers(Camera& camera) override;
 };
 
+class InstancedTrees : public Object
+{
+public:
+	InstancedTrees(Core* core, TextureManager& texture_manager, std::string filename);
+};
