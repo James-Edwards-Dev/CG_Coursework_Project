@@ -253,18 +253,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	Core core(win.hwnd, win.width, win.height);
 
 	Camera camera(WIDTH, HEIGHT, Vec3(0.f, 1.f, -10.f));
-
-	//Cube cube(&core);
-	//Plane plane(&core, texture_manager, "./Models/Textures/Textures1_alb.png");
-	//plane.world = Matrix::scaling(Vec3(10.f, 1.f, 10.f));
-
 	
-	Cube cube(&core, texture_manager, "./Models/Textures/Textures1_alb.png");
-	//Sphere sphere(&core);
-	//plane.world = Matrix::translation(Vec3(-5.f, 0, 0));
-	//sphere.world = Matrix::translation(Vec3(5.f, 0, 0));
-
-	//StaticMesh sm_tree(&core, texture_manager, "./Models/Containers.gem");
+	Sphere sphere(16, 32, 1.f, &core, texture_manager, "./Models/Textures/Textures1_alb.png");
 
 	AnimatedModel trex(&core, texture_manager, "./Models/TRex.gem");
 	trex.world = Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
@@ -280,16 +270,12 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		time += dt;
 
 		camera.update(win, dt);
-		cube.world = Matrix::rotation_x(time);
+		sphere.world = Matrix::rotation_x(time);
 
 		core.beginFrame();
 
-		//cube.draw(&core, time);
-		//plane.draw(&core, texture_manager, camera);
-		//sphere.draw(&core, time);
-		cube.draw(&core, texture_manager, lighting_manager, camera);
+		sphere.draw(&core, texture_manager, lighting_manager, camera);
 		trex.draw(&core, texture_manager, lighting_manager, camera, dt);
-		//sm_tree.draw(&core, texture_manager, camera);
 
 		win.processMessages();
 		if (win.keys[VK_ESCAPE]) break;
