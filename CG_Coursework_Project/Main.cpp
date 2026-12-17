@@ -43,6 +43,7 @@ public:
 
 	std::map<std::string, int> textureBindPoints;
 	std::vector<std::string> textureFilenames;
+	std::vector<std::string> normalFilenames;
 
 	Matrix world;
 
@@ -58,9 +59,11 @@ public:
 				memcpy(&v, &gemmeshes[i].verticesAnimated[j], sizeof(ANIMATED_VERTEX));
 				vertices.push_back(v);
 			}
+			// Loading Texture and Normal Map
 			textureFilenames.push_back(gemmeshes[i].material.find("albedo").getValue());
 			texture_manager.load_texture(core, textureFilenames[i]); // If the texture is already loaded this does nothing
-
+			normalFilenames.push_back(gemmeshes[i].material.find("nh").getValue());
+			texture_manager.load_texture(core, normalFilenames[i]);
 
 			addMesh(core, vertices, gemmeshes[i].indices);
 		}
@@ -177,7 +180,7 @@ public:
 		}
 	}
 
-	void updateTexturePS(Core* core, int heapOffset, std::string name = "Tex")
+	void updateTexturePS(Core* core, int heapOffset, std::string name = "tex")
 	{
 		UINT bindPoint = textureBindPoints[name];
 		D3D12_GPU_DESCRIPTOR_HANDLE handle = core->srvHeap.gpuHandle;
@@ -222,6 +225,7 @@ public:
 		psos.bind(core, "AnimatedObject");
 		for (int i = 0; i < meshes.size(); i++) {
 			updateTexturePS(core, texture_manager.find(textureFilenames[i])->heapOffset);
+			updateTexturePS(core, texture_manager.find(normalFilenames[i])->heapOffset, "normal_map");
 			meshes[i]->draw(core);
 		}
 	}
