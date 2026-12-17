@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Object.h"
+#include "Animation.h"
 #include "GEMLoader.h"
 
 class StaticMeshObject : public Object
@@ -9,10 +10,23 @@ public:
 	StaticMeshObject(Core* core, TextureManager& texture_manager, std::string filename);
 };
 
+class AnimatedMeshObject : public Object
+{
+	AnimationInstance instance;
+	Animation animation;
+public:
+	AnimatedMeshObject(Core* core, TextureManager& texture_manager, std::string filename);
 
-			addMesh(core, vertices, gemmeshes[i].indices);
-		}
-		init(core, "StaticObject", "./StaticObjectVertex.hlsl", "./StaticObjectPixel.hlsl");
+	void draw(Core* core, const TextureManager& texture_manager, LightingManager& lightingManager, Camera& camera, float dt);
+
+protected:
+
+	void addMesh(Core* core, std::vector<ANIMATED_VERTEX> vertices, std::vector <unsigned int> indices)
+	{
+		std::unique_ptr<Mesh> mesh = std::make_unique<Mesh>();
+		mesh->init(core, vertices, indices);
+		meshes.push_back(std::move(mesh));
 	}
+	virtual void update_vs_constant_buffers(Camera& camera) override;
 };
 

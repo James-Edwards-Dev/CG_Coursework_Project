@@ -257,10 +257,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	
 	Plane plane(&core, texture_manager, "./Models/Textures/Textures1_alb.png");
 
-	AnimatedModel trex(&core, texture_manager, "./Models/TRex.gem");
-	//trex.world = Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
-
-	StaticMeshObject containers(&core, texture_manager, "./Models/Containers.gem");
+	AnimatedMeshObject trex(&core, texture_manager, "./Models/TRex.gem");
+	trex.world = Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
 
 	float time = 0;
 

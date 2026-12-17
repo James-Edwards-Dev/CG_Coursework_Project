@@ -72,7 +72,6 @@ protected:
 	{
 		vsConstantBuffers[0].update("W", &world);
 		vsConstantBuffers[0].update("VP", &camera.vp);
-		//vsConstantBuffers[0].update("bones", instance.matrices);
 	}
 
 	virtual void update_ps_constant_buffers(LightingManager& lighting_manager)
