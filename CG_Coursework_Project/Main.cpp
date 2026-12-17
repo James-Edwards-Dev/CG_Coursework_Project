@@ -254,7 +254,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 
 	Camera camera(WIDTH, HEIGHT, Vec3(0.f, 1.f, -10.f));
 	
-	Sphere sphere(16, 32, 1.f, &core, texture_manager, "./Models/Textures/Textures1_alb.png");
+	Plane plane(&core, texture_manager, "./Models/Textures/Textures1_alb.png");
 
 	AnimatedModel trex(&core, texture_manager, "./Models/TRex.gem");
 	trex.world = Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
@@ -270,11 +270,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		time += dt;
 
 		camera.update(win, dt);
-		sphere.world = Matrix::rotation_x(time);
 
 		core.beginFrame();
 
-		sphere.draw(&core, texture_manager, lighting_manager, camera);
+		plane.draw(&core, texture_manager, lighting_manager, camera);
 		trex.draw(&core, texture_manager, lighting_manager, camera, dt);
 
 		win.processMessages();

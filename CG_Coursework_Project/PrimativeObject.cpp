@@ -14,6 +14,26 @@ void PrimativeObject::build_object(Core* core, TextureManager& texture_manager, 
 	init(core, "StaticObject", "./StaticObjectVertex.hlsl", "./StaticObjectPixel.hlsl");
 }
 
+std::vector<STATIC_VERTEX> Plane::create_vertices()
+{
+	std::vector <STATIC_VERTEX> vertices;
+	vertices.push_back(addVertex(Vec3(-1.0f, 0.0f, -1.0f), Vec3(0.0f, 1.0f, 0.0f), Vec3(1.0f, 0.0f, 0.0f), 0.0f, 0.0f));
+	vertices.push_back(addVertex(Vec3(1.0f, 0.0f, -1.0f), Vec3(0.0f, 1.0f, 0.0f), Vec3(1.0f, 0.0f, 0.0f), 1.0f, 0.0f));
+	vertices.push_back(addVertex(Vec3(-1.0f, 0.0f, 1.0f), Vec3(0.0f, 1.0f, 0.0f), Vec3(1.0f, 0.0f, 0.0f), 0.0f, 1.0f));
+	vertices.push_back(addVertex(Vec3(1.0f, 0.0f, 1.0f), Vec3(0.0f, 1.0f, 0.0f), Vec3(1.0f, 0.0f, 0.0f), 1.0f, 1.0f));
+
+	return vertices;
+}
+
+std::vector<unsigned int> Plane::create_indices()
+{
+	std::vector <unsigned int> indices;
+	indices.push_back(2); indices.push_back(1); indices.push_back(0);
+	indices.push_back(1); indices.push_back(2); indices.push_back(3);
+
+	return indices;
+}
+
 std::vector<STATIC_VERTEX> Cube::create_vertices()
 {
 	std::vector<STATIC_VERTEX> vertices;
