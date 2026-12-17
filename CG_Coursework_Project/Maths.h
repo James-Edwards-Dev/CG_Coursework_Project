@@ -102,7 +102,7 @@ public:
 
 		return matrix;
 	}
-	Matrix rotation_x(float angle) {
+	static Matrix rotation_x(float angle) {
 		Matrix matrix;
 		matrix.a[1][1] = cos(angle);
 		matrix.a[1][2] = -sin(angle);

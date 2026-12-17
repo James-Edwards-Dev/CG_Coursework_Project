@@ -192,6 +192,7 @@
     <Image Include="Models\Textures\Blue_Base_color_alb.png" />
     <Image Include="Models\Textures\Blue_Base_color_nh.png" />
     <Image Include="Models\Textures\Blue_Base_color_rmax.png" />
+    <Image Include="Models\Textures\flat_nh.jpg" />
     <Image Include="Models\Textures\Green_Base_color_alb.png" />
     <Image Include="Models\Textures\Green_Base_color_nh.png" />
     <Image Include="Models\Textures\Green_Base_color_rmax.png" />

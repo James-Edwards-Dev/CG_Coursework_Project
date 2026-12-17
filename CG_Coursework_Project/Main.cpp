@@ -11,12 +11,14 @@
 #include "GamesEngineeringBase.h"
 #include "ConstantBuffer.h"
 
-#include "StaticObject.h"
 #include "Camera.h"
 
 #include "Animation.h"
 #include "GEMLoader.h"
 #include "LightingManager.h"
+#include "TextureManager.h"
+
+#include "PrimativeObject.h"
 
 extern "C" {
 	_declspec (dllexport) DWORD NvOptimusEnablement = 0x00000001;
@@ -140,6 +142,7 @@ public:
 		reflectShader(core, vertexShader, vsConstantBuffers);
 		reflectShader(core, pixelShader, psConstantBuffers);
 	}
+
 	void reflectShader(Core* core, ID3DBlob* shader, std::vector<ConstantBuffer>& constantBuffers)
 	{
 		ID3D12ShaderReflection* reflection;
@@ -255,7 +258,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	//Plane plane(&core, texture_manager, "./Models/Textures/Textures1_alb.png");
 	//plane.world = Matrix::scaling(Vec3(10.f, 1.f, 10.f));
 
-
+	
+	Cube cube(&core, texture_manager, "./Models/Textures/Textures1_alb.png");
 	//Sphere sphere(&core);
 	//plane.world = Matrix::translation(Vec3(-5.f, 0, 0));
 	//sphere.world = Matrix::translation(Vec3(5.f, 0, 0));
@@ -276,12 +280,14 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		time += dt;
 
 		camera.update(win, dt);
-		
+		cube.world = Matrix::rotation_x(time);
+
 		core.beginFrame();
 
 		//cube.draw(&core, time);
 		//plane.draw(&core, texture_manager, camera);
 		//sphere.draw(&core, time);
+		cube.draw(&core, texture_manager, lighting_manager, camera);
 		trex.draw(&core, texture_manager, lighting_manager, camera, dt);
 		//sm_tree.draw(&core, texture_manager, camera);
 
