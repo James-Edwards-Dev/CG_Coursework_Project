@@ -19,6 +19,7 @@
 #include "TextureManager.h"
 
 #include "PrimativeObject.h"
+#include "MeshObject.h"
 
 extern "C" {
 	_declspec (dllexport) DWORD NvOptimusEnablement = 0x00000001;
@@ -257,7 +258,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	Plane plane(&core, texture_manager, "./Models/Textures/Textures1_alb.png");
 
 	AnimatedModel trex(&core, texture_manager, "./Models/TRex.gem");
-	trex.world = Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
+	//trex.world = Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
+
+	StaticMeshObject containers(&core, texture_manager, "./Models/Containers.gem");
 
 	float time = 0;
 
@@ -274,7 +277,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		core.beginFrame();
 
 		plane.draw(&core, texture_manager, lighting_manager, camera);
-		trex.draw(&core, texture_manager, lighting_manager, camera, dt);
+		containers.draw(&core, texture_manager, lighting_manager, camera);
+		containers.world = Matrix::scaling(0.01f);
+		//trex.draw(&core, texture_manager, lighting_manager, camera, dt);
 
 		win.processMessages();
 		if (win.keys[VK_ESCAPE]) break;
