@@ -134,7 +134,6 @@ StaticMesh::StaticMesh(Core* core, TextureManager& texture_manager, std::string 
 
 		addMesh(core, vertices, gemmeshes[i].indices);
 	}
-	
 
 	init(core);
 }

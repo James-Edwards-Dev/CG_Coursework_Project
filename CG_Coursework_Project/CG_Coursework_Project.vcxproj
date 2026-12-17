@@ -144,6 +144,7 @@
     <ClCompile Include="Core.cpp" />
     <ClCompile Include="Main.cpp" />
     <ClCompile Include="Mesh.cpp" />
+    <ClCompile Include="Object.cpp" />
     <ClCompile Include="StaticObject.cpp" />
     <ClCompile Include="PSOManager.cpp" />
     <ClCompile Include="Texture.cpp" />
@@ -161,6 +162,7 @@
     <ClInclude Include="LightingManager.h" />
     <ClInclude Include="Maths.h" />
     <ClInclude Include="Mesh.h" />
+    <ClInclude Include="Object.h" />
     <ClInclude Include="StaticObject.h" />
     <ClInclude Include="PSOManager.h" />
     <ClInclude Include="stb_image.h" />
