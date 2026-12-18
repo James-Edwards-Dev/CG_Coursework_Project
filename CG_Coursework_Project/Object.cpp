@@ -15,6 +15,13 @@ void Object::addMesh(Core* core, std::vector<STATIC_VERTEX> vertices, std::vecto
 	meshes.push_back(std::move(mesh));
 }
 
+void Object::addInstancedMesh(Core* core, std::vector<STATIC_VERTEX> vertices, std::vector<unsigned int> indices, std::vector<INSTANCE> instances)
+{
+	std::unique_ptr<Mesh> mesh = std::make_unique<Mesh>();
+	mesh->init(core, vertices, indices, instances);
+	meshes.push_back(std::move(mesh));
+}
+
 void Object::load_shaders(Core* core, std::string vs_filename, std::string ps_filename)
 {
 	vertexShaderStr = read_file(vs_filename);
@@ -112,6 +119,11 @@ void Object::draw(Core* core, const TextureManager& texture_manager, LightingMan
 	psos.bind(core, pso_name);
 	for (int i = 0; i < meshes.size(); i++) {
 		updateTexturePS(core, texture_manager.find(textureFilenames[i])->heapOffset);
-		meshes[i]->draw(core);
+		draw_mesh(core, i);
 	}
+}
+
+void Object::draw_mesh(Core* core, unsigned int mesh_index)
+{
+	meshes[mesh_index]->draw(core);
 }

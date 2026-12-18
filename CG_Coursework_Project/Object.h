@@ -54,6 +54,7 @@ protected:
 	void init(Core* core, std::string pso_name, std::string vs_filename, std::string ps_filename);
 
 	void addMesh(Core* core, std::vector<STATIC_VERTEX> vertices, std::vector <unsigned int> indices);
+	void addInstancedMesh(Core* core, std::vector<STATIC_VERTEX> vertices, std::vector <unsigned int> indices, std::vector<INSTANCE> instances);
 
 	void load_shaders(Core* core, std::string vs_filename, std::string ps_filename);
 
@@ -68,6 +69,8 @@ public:
 	void draw(Core* core, const TextureManager& texture_manager, LightingManager& lighting_manager, Camera& camera);
 
 protected:
+	virtual void draw_mesh(Core* core, unsigned int mesh_index);
+
 	virtual void update_vs_constant_buffers(Camera& camera)
 	{
 		vsConstantBuffers[0].update("W", &world);

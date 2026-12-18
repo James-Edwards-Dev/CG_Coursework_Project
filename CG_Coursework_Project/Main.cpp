@@ -47,12 +47,19 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	Camera camera(WIDTH, HEIGHT, Vec3(0.f, 1.f, -10.f));
 	
 	Plane plane(&core, texture_manager, "./Models/Textures/Textures1_alb.png");
+	plane.world = Matrix::scaling(Vec3(5.f, 5.f, 5.f));
+
 
 	AnimatedMeshObject trex(&core, texture_manager, "./Models/TRex.gem");
 	trex.world = Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
 
-	InstancedTrees beech_trees(&core, texture_manager, "./Models/beech.gem");
-	beech_trees.world = Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
+	std::vector<INSTANCE> tree_instances;
+	INSTANCE instance;
+	instance.w = Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
+	tree_instances.push_back(instance);
+	instance.w = Matrix::translation(Vec3(2.5f, 0, 2.0f)) * Matrix::scaling(Vec3(0.006f, 0.006f, 0.006f));
+	tree_instances.push_back(instance);
+	InstancedTrees beech_trees(&core, texture_manager, "./Models/beech.gem", tree_instances);
 
 	Skybox skybox(&core, texture_manager, "./Models/Textures/Cubemap_Sky_16-512x512.png");
 	skybox.world = Matrix::scaling(Vec3(100.f, 100.f, 100.f));

@@ -33,5 +33,9 @@ protected:
 class InstancedTrees : public Object
 {
 public:
-	InstancedTrees(Core* core, TextureManager& texture_manager, std::string filename);
+	InstancedTrees(Core* core, TextureManager& texture_manager, std::string filename, std::vector<INSTANCE> instances);
+
+	virtual void draw_mesh(Core* core, unsigned int mesh_index) override;
+
+	virtual void update_vs_constant_buffers(Camera& camera) override;
 };
