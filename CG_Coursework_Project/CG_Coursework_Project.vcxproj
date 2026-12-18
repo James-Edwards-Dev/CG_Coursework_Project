@@ -167,6 +167,7 @@
     <ClInclude Include="Object.h" />
     <ClInclude Include="PrimativeObject.h" />
     <ClInclude Include="PSOManager.h" />
+    <ClInclude Include="Skybox.h" />
     <ClInclude Include="stb_image.h" />
     <ClInclude Include="Texture.h" />
     <ClInclude Include="TextureManager.h" />
@@ -196,6 +197,7 @@
     <Image Include="Models\Textures\Blue_Base_color_alb.png" />
     <Image Include="Models\Textures\Blue_Base_color_nh.png" />
     <Image Include="Models\Textures\Blue_Base_color_rmax.png" />
+    <Image Include="Models\Textures\Cubemap_Sky_16-512x512.png" />
     <Image Include="Models\Textures\flat_nh.jpg" />
     <Image Include="Models\Textures\Green_Base_color_alb.png" />
     <Image Include="Models\Textures\Green_Base_color_nh.png" />
@@ -220,10 +222,11 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="AlphaTestedObjectPS.hlsl">
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Pixel</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Pixel</ShaderType>
-      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <FileType>Document</FileType>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="UnlitObjectPS.hlsl">
       <FileType>Document</FileType>
     </None>
   </ItemGroup>

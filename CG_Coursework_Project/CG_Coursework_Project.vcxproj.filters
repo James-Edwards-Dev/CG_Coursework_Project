@@ -116,6 +116,9 @@
     <ClInclude Include="MeshObject.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Skybox.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="PixelShader.hlsl">
@@ -130,9 +133,6 @@
     <None Include="StaticObjectVertex.hlsl">
       <Filter>Shaders</Filter>
     </None>
-    <None Include="Models\acacia_003.gem">
-      <Filter>Models</Filter>
-    </None>
     <None Include="Models\TRex.gem">
       <Filter>Models</Filter>
     </None>
@@ -141,6 +141,15 @@
     </None>
     <None Include="AnimatedObject.hlsl">
       <Filter>Shaders</Filter>
+    </None>
+    <None Include="UnlitObjectPS.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="AlphaTestedObjectPS.hlsl">
+      <Filter>Shaders</Filter>
+    </None>
+    <None Include="Models\beech.gem">
+      <Filter>Models</Filter>
     </None>
   </ItemGroup>
   <ItemGroup>
@@ -199,6 +208,21 @@
       <Filter>Textures</Filter>
     </Image>
     <Image Include="Models\Textures\flat_nh.jpg">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\Cubemap_Sky_16-512x512.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\beech leaf_ALB.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\beech leaf_NH.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\bark01_NH.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\bark01_ALB.png">
       <Filter>Textures</Filter>
     </Image>
   </ItemGroup>

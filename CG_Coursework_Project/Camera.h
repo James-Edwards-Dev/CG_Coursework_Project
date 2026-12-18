@@ -39,7 +39,7 @@ public:
 
 	Matrix vp;
 
-	Camera(float width, float height, Vec3 location = Vec3(0, 0, 0), float fov_degrees = 45, float n = 0.01f, float f = 100.f);
+	Camera(float width, float height, Vec3 location = Vec3(0, 0, 0), float fov_degrees = 45, float n = 0.01f, float f = 1000.f);
 	void update(Window& win, float dt);
 
 private:

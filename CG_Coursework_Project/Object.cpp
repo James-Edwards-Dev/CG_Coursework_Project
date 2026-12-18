@@ -103,7 +103,6 @@ void Object::apply(Core* core)
 
 void Object::draw(Core* core, const TextureManager& texture_manager, LightingManager& lighting_manager, Camera& camera)
 {
-	//instance.update("Run", dt);
 	core->beginRenderPass();
 
 	update_vs_constant_buffers(camera);
@@ -113,7 +112,6 @@ void Object::draw(Core* core, const TextureManager& texture_manager, LightingMan
 	psos.bind(core, pso_name);
 	for (int i = 0; i < meshes.size(); i++) {
 		updateTexturePS(core, texture_manager.find(textureFilenames[i])->heapOffset);
-		updateTexturePS(core, texture_manager.find(normalFilenames[i])->heapOffset, "normal_map");
 		meshes[i]->draw(core);
 	}
 }

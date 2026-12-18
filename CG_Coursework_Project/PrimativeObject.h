@@ -5,7 +5,7 @@
 class PrimativeObject : public Object
 {
 public:
-	void build_object(Core* core, TextureManager& texture_manager, std::string texture_filename, std::string normal_filename);
+	virtual void build_object(Core* core, TextureManager& texture_manager, std::string texture_filename, std::string normal_filename);
 
 protected:
 	virtual std::vector<STATIC_VERTEX> create_vertices() =0;
