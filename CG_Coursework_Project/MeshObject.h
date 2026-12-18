@@ -37,5 +37,7 @@ public:
 
 	virtual void draw_mesh(Core* core, unsigned int mesh_index) override;
 
+	// Overridden so that w is not updated 
+	// (The shader for instances uses the instance buffer for the world matrix's and doesn't include w in the constant buffer)
 	virtual void update_vs_constant_buffers(Camera& camera) override;
 };

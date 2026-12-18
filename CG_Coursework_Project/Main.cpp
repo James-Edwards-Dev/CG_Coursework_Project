@@ -53,12 +53,14 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	AnimatedMeshObject trex(&core, texture_manager, "./Models/TRex.gem");
 	trex.world = Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
 
+	// Creating Instances for tree's
 	std::vector<INSTANCE> tree_instances;
 	INSTANCE instance;
 	instance.w = Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
 	tree_instances.push_back(instance);
 	instance.w = Matrix::translation(Vec3(2.5f, 0, 2.0f)) * Matrix::scaling(Vec3(0.006f, 0.006f, 0.006f));
 	tree_instances.push_back(instance);
+
 	InstancedTrees beech_trees(&core, texture_manager, "./Models/beech.gem", tree_instances);
 
 	Skybox skybox(&core, texture_manager, "./Models/Textures/Cubemap_Sky_16-512x512.png");

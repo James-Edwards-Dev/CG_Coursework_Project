@@ -123,7 +123,4 @@ void Mesh::draw_instanced(Core* core)
 	core->getCommandList()->IASetVertexBuffers(0, 2, bufferViews);
 	core->getCommandList()->IASetIndexBuffer(&ibView);
 	core->getCommandList()->DrawIndexedInstanced(numMeshIndices, numInstances, 0, 0, 0);
-	//core->getCommandList()->IASetVertexBuffers(0, 1, &vbView);
-	//core->getCommandList()->IASetIndexBuffer(&ibView);
-	//core->getCommandList()->DrawIndexedInstanced(numMeshIndices, 1, 0, 0, 0);
 }
