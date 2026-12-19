@@ -102,12 +102,40 @@ public:
 
 		return matrix;
 	}
-	static Matrix rotation_x(float angle) {
+	static Matrix rotation_x(float angle) 
+	{
+		const float cos_angle = cos(angle);
+		const float sin_angle = sin(angle);
+
 		Matrix matrix;
-		matrix.a[1][1] = cos(angle);
-		matrix.a[1][2] = -sin(angle);
-		matrix.a[2][1] = sin(angle);
-		matrix.a[2][2] = cos(angle);
+		matrix.a[1][1] = cos_angle;
+		matrix.a[1][2] = -sin_angle;
+		matrix.a[2][1] = sin_angle;
+		matrix.a[2][2] = cos_angle;
+		return matrix;
+	}
+	static Matrix roation_y(float angle)
+	{
+		const float cos_angle = cos(angle);
+		const float sin_angle = sin(angle);
+
+		Matrix matrix;
+		matrix.a[0][0] = cos_angle;
+		matrix.a[0][2] = sin_angle;
+		matrix.a[2][0] = -sin_angle;
+		matrix.a[0][2] = cos_angle;
+		return matrix;
+	}
+	static Matrix rotation_z(float angle) 
+	{
+		const float cos_angle = cos(angle);
+		const float sin_angle = sin(angle);
+
+		Matrix matrix;
+		matrix.a[0][0] = cos_angle;
+		matrix.a[0][1] = -sin_angle;
+		matrix.a[1][0] = sin_angle;
+		matrix.a[1][1] = cos_angle;
 		return matrix;
 	}
 	Matrix projection_matrix(float aspect, float fov, float n, float f) const {
