@@ -23,12 +23,12 @@ LRESULT Window::WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 	}
 	case WM_KEYDOWN:
 	{
-		window -> keys[(unsigned int)wParam] = true;
+		window->keys[(unsigned int)wParam] = true;
 		return 0;
 	}
 	case WM_KEYUP:
 	{
-		window -> keys[(unsigned int)wParam] = false;
+		window->keys[(unsigned int)wParam] = false;
 		return 0;
 	}
 	case WM_LBUTTONDOWN:
@@ -83,6 +83,11 @@ Window::Window(int window_width, int window_height, std::string window_name, int
 		window_x, window_y, width, height, NULL, NULL, hinstance, this);
 
 	window = this;
+
+	RECT rect;
+	GetClientRect(hwnd, &rect);
+	client_centre_x = rect.right / 2;
+	client_centre_y = rect.bottom / 2;
 }
 
 void Window::processMessages()
@@ -92,5 +97,20 @@ void Window::processMessages()
 	while (PeekMessage(&msg, NULL, 0, 0, PM_REMOVE)) {
 		TranslateMessage(&msg);
 		DispatchMessage(&msg);
+	}
+}
+
+void Window::move_mouse_to_centre()
+{
+	POINT screen_centre(client_centre_x, client_centre_y);
+	ClientToScreen(hwnd, &screen_centre);
+	SetCursorPos(screen_centre.x, screen_centre.y);
+}
+
+void Window::update()
+{
+	processMessages();
+	if (mouse_locked) {
+		move_mouse_to_centre();
 	}
 }

@@ -45,6 +45,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	float HEIGHT = 1024;
 
 	Window win(WIDTH, HEIGHT, "My Window");
+
 	Core core(win.hwnd, win.width, win.height);
 
 	Camera camera(WIDTH, HEIGHT, Vec3(0.f, 1.f, -10.f));
@@ -69,6 +70,9 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	Skybox skybox(&core, texture_manager, "./Models/Textures/Cubemap_Sky_16-512x512.png");
 	skybox.world = Matrix::scaling(Vec3(100.f, 100.f, 100.f));
 
+	win.mouse_locked = true;
+	ShowCursor(false);
+
 	float time = 0;
 
 	float dt = 0;
@@ -79,6 +83,17 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		dt = timer.dt();
 		time += dt;
 
+		win.update();
+		if (win.keys[VK_ESCAPE]) break;
+		if (win.keys['1']) {
+			win.mouse_locked = false;
+			ShowCursor(true);
+		}
+		if (win.keys['2']) {
+			win.mouse_locked = true;
+			ShowCursor(false);
+		}
+
 		camera.update(win, dt);
 
 		core.beginFrame();
@@ -88,9 +103,6 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		enemy.draw(&core, texture_manager, lighting_manager, camera, dt);
 
 		skybox.draw(&core, texture_manager, lighting_manager, camera);
-
-		win.processMessages();
-		if (win.keys[VK_ESCAPE]) break;
 
 		core.finishFrame();
 	}
