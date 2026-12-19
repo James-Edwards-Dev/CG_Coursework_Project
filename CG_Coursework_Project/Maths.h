@@ -114,7 +114,7 @@ public:
 		matrix.a[2][2] = cos_angle;
 		return matrix;
 	}
-	static Matrix roation_y(float angle)
+	static Matrix rotation_y(float angle)
 	{
 		const float cos_angle = cos(angle);
 		const float sin_angle = sin(angle);
@@ -123,7 +123,7 @@ public:
 		matrix.a[0][0] = cos_angle;
 		matrix.a[0][2] = sin_angle;
 		matrix.a[2][0] = -sin_angle;
-		matrix.a[0][2] = cos_angle;
+		matrix.a[2][2] = cos_angle;
 		return matrix;
 	}
 	static Matrix rotation_z(float angle) 
