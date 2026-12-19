@@ -97,7 +97,7 @@ void AnimatedMeshObject::update_vs_constant_buffers(Camera& camera)
 	vsConstantBuffers[0].update("bones", instance.matrices);
 }
 
-InstancedTrees::InstancedTrees(Core* core, TextureManager& texture_manager, std::string filename, std::vector<INSTANCE> instances)
+InstancedFoliage::InstancedFoliage(Core* core, TextureManager& texture_manager, std::string filename, std::vector<INSTANCE> instances)
 {
 	GEMLoader::GEMModelLoader loader;
 	std::vector <GEMLoader::GEMMesh> gemmeshes;
@@ -120,7 +120,7 @@ InstancedTrees::InstancedTrees(Core* core, TextureManager& texture_manager, std:
 	init(core, "InstancedAlphaTestedObject", "./InstancedFoliageVS.hlsl", "./AlphaTestedObjectPS.hlsl");
 }
 
-void InstancedTrees::draw(Core* core, const TextureManager& texture_manager, LightingManager& lighting_manager, Camera& camera, float time)
+void InstancedFoliage::draw(Core* core, const TextureManager& texture_manager, LightingManager& lighting_manager, Camera& camera, float time)
 {
 	core->beginRenderPass();
 
@@ -135,7 +135,7 @@ void InstancedTrees::draw(Core* core, const TextureManager& texture_manager, Lig
 	}
 }
 
-void InstancedTrees::update_vs_constant_buffers(Camera& camera, float time)
+void InstancedFoliage::update_vs_constant_buffers(Camera& camera, float time)
 {
 	// Instanced no longer need to W in constant buffer
 	vsConstantBuffers[0].update("VP", &camera.vp);

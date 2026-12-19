@@ -30,10 +30,10 @@ protected:
 	virtual void update_vs_constant_buffers(Camera& camera) override;
 };
 
-class InstancedTrees : public Object
+class InstancedFoliage : public Object
 {
 public:
-	InstancedTrees(Core* core, TextureManager& texture_manager, std::string filename, std::vector<INSTANCE> instances);
+	InstancedFoliage(Core* core, TextureManager& texture_manager, std::string filename, std::vector<INSTANCE> instances);
 
 	void draw(Core* core, const TextureManager& texture_manager, LightingManager& lighting_manager, Camera& camera, float time);
 
