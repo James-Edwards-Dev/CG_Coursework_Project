@@ -58,7 +58,7 @@ protected:
 
 	void load_shaders(Core* core, std::string vs_filename, std::string ps_filename);
 
-private:
+protected:
 	void reflectShader(Core* core, ID3DBlob* shader, std::vector<ConstantBuffer>& constantBuffers);
 
 	void updateTexturePS(Core* core, int heapOffset, std::string name = "tex");

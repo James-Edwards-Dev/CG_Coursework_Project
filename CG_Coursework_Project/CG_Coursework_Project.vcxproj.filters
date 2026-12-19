@@ -151,7 +151,7 @@
     <None Include="Models\beech.gem">
       <Filter>Models</Filter>
     </None>
-    <None Include="InstancedVS.hlsl">
+    <None Include="InstancedFoliageVS.hlsl">
       <Filter>Shaders</Filter>
     </None>
   </ItemGroup>

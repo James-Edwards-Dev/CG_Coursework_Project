@@ -47,7 +47,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	Camera camera(WIDTH, HEIGHT, Vec3(0.f, 1.f, -10.f));
 	
 	Plane plane(&core, texture_manager, "./Models/Textures/Textures1_alb.png");
-	plane.world = Matrix::scaling(Vec3(5.f, 5.f, 5.f));
+	plane.world = Matrix::scaling(Vec3(15.f, 1.f, 15.f));
 
 
 	AnimatedMeshObject trex(&core, texture_manager, "./Models/TRex.gem");
@@ -81,7 +81,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		core.beginFrame();
 
 		plane.draw(&core, texture_manager, lighting_manager, camera);
-		beech_trees.draw(&core, texture_manager, lighting_manager, camera);
+		beech_trees.draw(&core, texture_manager, lighting_manager, camera, time);
 		//trex.draw(&core, texture_manager, lighting_manager, camera, dt);
 
 		skybox.draw(&core, texture_manager, lighting_manager, camera);

@@ -1,6 +1,7 @@
-cbuffer staticMeshBuffer
+cbuffer instancedFoliageBuffer
 {
 	float4x4 VP;
+    float4x4 VertexAnimationMatrix;
 };
 
 struct VS_INPUT
@@ -23,7 +24,8 @@ struct PS_INPUT
 PS_INPUT VS(VS_INPUT input)
 {
 	PS_INPUT output;
-	output.Pos = mul(input.Pos, input.World);
+    output.Pos = mul(input.Pos, VertexAnimationMatrix);
+    output.Pos = mul(output.Pos, input.World);
 	output.Pos = mul(output.Pos, VP);
 	output.Normal = mul(input.Normal, (float3x3) input.World);
 	output.Tangent.xyz = mul(input.Tangent.xyz, (float3x3) input.World);

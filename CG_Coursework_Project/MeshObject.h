@@ -35,9 +35,9 @@ class InstancedTrees : public Object
 public:
 	InstancedTrees(Core* core, TextureManager& texture_manager, std::string filename, std::vector<INSTANCE> instances);
 
-	virtual void draw_mesh(Core* core, unsigned int mesh_index) override;
+	void draw(Core* core, const TextureManager& texture_manager, LightingManager& lighting_manager, Camera& camera, float time);
 
 	// Overridden so that w is not updated 
 	// (The shader for instances uses the instance buffer for the world matrix's and doesn't include w in the constant buffer)
-	virtual void update_vs_constant_buffers(Camera& camera) override;
+	void update_vs_constant_buffers(Camera& camera, float time);
 };

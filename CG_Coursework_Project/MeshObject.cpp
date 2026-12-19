@@ -117,16 +117,36 @@ InstancedTrees::InstancedTrees(Core* core, TextureManager& texture_manager, std:
 
 		addInstancedMesh(core, vertices, gemmeshes[i].indices, instances);
 	}
-	init(core, "InstancedAlphaTestedObject", "./InstancedVS.hlsl", "./AlphaTestedObjectPS.hlsl");
+	init(core, "InstancedAlphaTestedObject", "./InstancedFoliageVS.hlsl", "./AlphaTestedObjectPS.hlsl");
 }
 
-void InstancedTrees::draw_mesh(Core* core, unsigned int mesh_index)
+void InstancedTrees::draw(Core* core, const TextureManager& texture_manager, LightingManager& lighting_manager, Camera& camera, float time)
 {
-	meshes[mesh_index]->draw_instanced(core);
+	core->beginRenderPass();
+
+	update_vs_constant_buffers(camera, time);
+	update_ps_constant_buffers(lighting_manager);
+
+	apply(core);
+	psos.bind(core, pso_name);
+	for (int i = 0; i < meshes.size(); i++) {
+		updateTexturePS(core, texture_manager.find(textureFilenames[i])->heapOffset);
+		meshes[i]->draw_instanced(core);
+	}
 }
 
-void InstancedTrees::update_vs_constant_buffers(Camera& camera)
+void InstancedTrees::update_vs_constant_buffers(Camera& camera, float time)
 {
 	// Instanced no longer need to W in constant buffer
 	vsConstantBuffers[0].update("VP", &camera.vp);
+
+	// 0.5f - 0.5f * cos(time) is a curve from 0 and 1 where if time is 0 output is 0.
+	// The divide afterward reduces the angle so the animation is more suttle
+	float rotation_angle = (0.5f - 0.5f * cos(time)) / 15.f; // Angle of the rotations used in the vertex animation
+
+	Matrix rotation_x = Matrix::rotation_x(rotation_angle);
+	Matrix rotation_z = Matrix::rotation_z(-rotation_angle / 2);
+
+	Matrix vertex_animation_matrix = rotation_x * rotation_z;
+	vsConstantBuffers[0].update("VertexAnimationMatrix", &vertex_animation_matrix);
 }
