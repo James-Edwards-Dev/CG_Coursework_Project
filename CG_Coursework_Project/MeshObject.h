@@ -3,6 +3,7 @@
 #include "Object.h"
 #include "Animation.h"
 #include "GEMLoader.h"
+#include <cassert>
 
 class StaticMeshObject : public Object
 {
@@ -14,10 +15,13 @@ class AnimatedMeshObject : public Object
 {
 	AnimationInstance instance;
 	Animation animation;
+	std::string selected_animation_name;
 public:
 	AnimatedMeshObject(Core* core, TextureManager& texture_manager, std::string filename);
 
 	void draw(Core* core, const TextureManager& texture_manager, LightingManager& lightingManager, Camera& camera, float dt);
+
+	void change_animation(std::string name);
 
 protected:
 

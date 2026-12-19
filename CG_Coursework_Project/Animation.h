@@ -103,6 +103,7 @@ public:
 	{
 		this->animation = animation;
 		this->currentAnimation = currentAnimation;
+		resetAnimationTime();
 	}
 	void resetAnimationTime()
 	{

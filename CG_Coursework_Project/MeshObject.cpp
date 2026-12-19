@@ -78,7 +78,8 @@ AnimatedMeshObject::AnimatedMeshObject(Core* core, TextureManager& texture_manag
 		}
 		animation.animations.insert({ name, aseq });
 	}
-	instance.init(&animation, "Run");
+	selected_animation_name = animation.animations.begin()->first;
+	instance.init(&animation, selected_animation_name);
 
 	init(core, "AnimatedObject", "./AnimatedObject.hlsl", "./StaticObjectPixel.hlsl");
 }
@@ -86,8 +87,14 @@ AnimatedMeshObject::AnimatedMeshObject(Core* core, TextureManager& texture_manag
 // Drawing with animation updates
 void AnimatedMeshObject::draw(Core* core, const TextureManager& texture_manager, LightingManager& lightingManager, Camera& camera, float dt)
 {
-	instance.update("Run", dt);
+	instance.update(selected_animation_name, dt);
 	Object::draw(core, texture_manager, lightingManager, camera);
+}
+
+void AnimatedMeshObject::change_animation(std::string animation_name)
+{
+	assert(animation.animations.contains(animation_name));
+	selected_animation_name = animation_name;
 }
 
 void AnimatedMeshObject::update_vs_constant_buffers(Camera& camera)
