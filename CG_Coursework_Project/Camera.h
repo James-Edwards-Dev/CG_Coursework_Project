@@ -17,6 +17,10 @@ protected:
 	Vec3 rotation;
 
 	float move_speed = 10.f;
+	float sensitivity = 0.001f;
+
+	// Number of frames after start before mouse input is tracked
+	int mouse_idle_frames = 2; 
 
 public:
 	void set_location(Vec3 location);
@@ -43,6 +47,8 @@ public:
 	void update(Window& win, float dt);
 
 private:
+	void update_location(Window& win, float dt);
+	void update_rotation(Window& win);
 	void update_vp();
 };
 
