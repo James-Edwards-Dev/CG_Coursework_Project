@@ -177,6 +177,9 @@
   <ItemGroup>
     <None Include="Models\beech.gem" />
     <None Include="Models\Containers.gem" />
+    <None Include="Models\Soldier1.gem" />
+    <None Include="Models\Soldier2.gem" />
+    <None Include="Models\Soldier3.gem" />
     <None Include="Models\TRex.gem" />
     <None Include="PixelShader.hlsl" />
     <None Include="VertexShader.hlsl" />
@@ -202,9 +205,18 @@
     <Image Include="Models\Textures\Green_Base_color_alb.png" />
     <Image Include="Models\Textures\Green_Base_color_nh.png" />
     <Image Include="Models\Textures\Green_Base_color_rmax.png" />
+    <Image Include="Models\Textures\MaleDuty_11_OBJ_Serious_Packed0_Diffuse_alb.png" />
+    <Image Include="Models\Textures\MaleDuty_11_OBJ_Serious_Packed0_Diffuse_nh.png" />
+    <Image Include="Models\Textures\MaleDuty_11_OBJ_Serious_Packed0_Diffuse_rmax.png" />
+    <Image Include="Models\Textures\MaleDuty_3_OBJ_Serious_Packed0_Diffuse_alb.png" />
+    <Image Include="Models\Textures\MaleDuty_3_OBJ_Serious_Packed0_Diffuse_nh.png" />
+    <Image Include="Models\Textures\MaleDuty_3_OBJ_Serious_Packed0_Diffuse_rmax.png" />
     <Image Include="Models\Textures\Red_Base_color_alb.png" />
     <Image Include="Models\Textures\Red_Base_color_nh.png" />
     <Image Include="Models\Textures\Red_Base_color_rmax.png" />
+    <Image Include="Models\Textures\Serious_Packed0_Diffuse_alb.png" />
+    <Image Include="Models\Textures\Serious_Packed0_Diffuse_nh.png" />
+    <Image Include="Models\Textures\Serious_Packed0_Diffuse_rmax.png" />
     <Image Include="Models\Textures\T-rex_Base_Color_alb.png" />
     <Image Include="Models\Textures\T-rex_Base_Color_nh.png" />
     <Image Include="Models\Textures\T-rex_Base_Color_rmax.png" />

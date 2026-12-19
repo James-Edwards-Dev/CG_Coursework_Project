@@ -154,6 +154,15 @@
     <None Include="InstancedFoliageVS.hlsl">
       <Filter>Shaders</Filter>
     </None>
+    <None Include="Models\Soldier1.gem">
+      <Filter>Models</Filter>
+    </None>
+    <None Include="Models\Soldier2.gem">
+      <Filter>Models</Filter>
+    </None>
+    <None Include="Models\Soldier3.gem">
+      <Filter>Models</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <Image Include="Models\Textures\Textures1_alb.png">
@@ -226,6 +235,33 @@
       <Filter>Textures</Filter>
     </Image>
     <Image Include="Models\Textures\bark01_ALB.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\Serious_Packed0_Diffuse_alb.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\Serious_Packed0_Diffuse_nh.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\Serious_Packed0_Diffuse_rmax.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\MaleDuty_3_OBJ_Serious_Packed0_Diffuse_alb.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\MaleDuty_3_OBJ_Serious_Packed0_Diffuse_nh.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\MaleDuty_3_OBJ_Serious_Packed0_Diffuse_rmax.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\MaleDuty_11_OBJ_Serious_Packed0_Diffuse_alb.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\MaleDuty_11_OBJ_Serious_Packed0_Diffuse_nh.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\MaleDuty_11_OBJ_Serious_Packed0_Diffuse_rmax.png">
       <Filter>Textures</Filter>
     </Image>
   </ItemGroup>
