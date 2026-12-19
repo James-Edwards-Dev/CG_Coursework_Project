@@ -17,7 +17,7 @@ class AnimatedMeshObject : public Object
 	Animation animation;
 	std::string selected_animation_name;
 public:
-	AnimatedMeshObject(Core* core, TextureManager& texture_manager, std::string filename);
+	AnimatedMeshObject(Core* core, TextureManager& texture_manager, std::string filename, std::string starting_animation_name = "");
 
 	void draw(Core* core, const TextureManager& texture_manager, LightingManager& lightingManager, Camera& camera, float dt);
 

@@ -23,7 +23,7 @@ StaticMeshObject::StaticMeshObject(Core* core, TextureManager& texture_manager, 
 	init(core, "StaticObject", "./StaticObjectVertex.hlsl", "./StaticObjectPixel.hlsl");
 }
 
-AnimatedMeshObject::AnimatedMeshObject(Core* core, TextureManager& texture_manager, std::string filename)
+AnimatedMeshObject::AnimatedMeshObject(Core* core, TextureManager& texture_manager, std::string filename, std::string starting_animation_name)
 {
 	GEMLoader::GEMModelLoader loader;
 	std::vector <GEMLoader::GEMMesh> gemmeshes;
@@ -78,7 +78,14 @@ AnimatedMeshObject::AnimatedMeshObject(Core* core, TextureManager& texture_manag
 		}
 		animation.animations.insert({ name, aseq });
 	}
-	selected_animation_name = animation.animations.begin()->first;
+	if (starting_animation_name == "") {
+		selected_animation_name = animation.animations.begin()->first;
+	}
+	else {
+		selected_animation_name = starting_animation_name;
+		assert(animation.animations.contains(selected_animation_name));
+	}
+	
 	instance.init(&animation, selected_animation_name);
 
 	init(core, "AnimatedObject", "./AnimatedObject.hlsl", "./StaticObjectPixel.hlsl");

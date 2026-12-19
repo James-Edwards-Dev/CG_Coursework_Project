@@ -1,3 +1,6 @@
+
+#define _USE_MATH_DEFINES
+#include <cmath>
 #include <Windows.h>
 #include <fstream>
 #include <sstream>
@@ -50,15 +53,15 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	plane.world = Matrix::scaling(Vec3(15.f, 1.f, 15.f));
 
 
-	AnimatedMeshObject trex(&core, texture_manager, "./Models/TRex.gem");
-	trex.world = Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
+	AnimatedMeshObject enemy(&core, texture_manager, "./Models/Soldier2.gem", "idle");
+	enemy.world = Matrix::rotation_y(2 * M_PI / 3) * Matrix::translation(Vec3(0.f, 0.7f, 0.f)) * Matrix::scaling(0.007f);
 
 	// Creating Instances for tree's
 	std::vector<INSTANCE> tree_instances;
 	INSTANCE instance;
-	instance.w = Matrix::translation(Vec3(5.f, 0, 0.f)) * Matrix::scaling(Vec3(0.005f, 0.005f, 0.005f));
+	instance.w = Matrix::translation(Vec3(5.f, 0, 0.f)) * Matrix::scaling(0.005f);
 	tree_instances.push_back(instance);
-	instance.w = Matrix::translation(Vec3(2.5f, 0, 2.0f)) * Matrix::scaling(Vec3(0.006f, 0.006f, 0.006f));
+	instance.w = Matrix::translation(Vec3(2.5f, 0, 2.0f)) * Matrix::scaling(0.006f);
 	tree_instances.push_back(instance);
 
 	InstancedFoliage beech_trees(&core, texture_manager, "./Models/beech.gem", tree_instances);
@@ -76,14 +79,13 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		dt = timer.dt();
 		time += dt;
 
-		trex.change_animation("Run");
 		camera.update(win, dt);
 
 		core.beginFrame();
 
 		plane.draw(&core, texture_manager, lighting_manager, camera);
 		beech_trees.draw(&core, texture_manager, lighting_manager, camera, time);
-		trex.draw(&core, texture_manager, lighting_manager, camera, dt);
+		enemy.draw(&core, texture_manager, lighting_manager, camera, dt);
 
 		skybox.draw(&core, texture_manager, lighting_manager, camera);
 
