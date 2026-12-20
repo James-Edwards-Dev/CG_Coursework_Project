@@ -24,6 +24,7 @@
 #include "PrimativeObject.h"
 #include "MeshObject.h"
 #include "Skybox.h"
+#include "Player.h"
 
 extern "C" {
 	_declspec (dllexport) DWORD NvOptimusEnablement = 0x00000001;
@@ -48,11 +49,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 
 	Core core(win.hwnd, win.width, win.height);
 
-	Camera camera(WIDTH, HEIGHT, Vec3(0.f, 1.f, -10.f));
+	Player player(WIDTH, HEIGHT, Vec3(0, 0, -10.f));
 	
 	Plane plane(&core, texture_manager, "./Models/Textures/Textures1_alb.png");
 	plane.world = Matrix::scaling(Vec3(15.f, 1.f, 15.f));
-
 
 	AnimatedMeshObject enemy(&core, texture_manager, "./Models/Soldier2.gem", "idle");
 	enemy.world = Matrix::rotation_y(2 * M_PI / 3) * Matrix::translation(Vec3(0.f, 0.7f, 0.f)) * Matrix::scaling(0.007f);
@@ -94,15 +94,15 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 			ShowCursor(false);
 		}
 
-		camera.update(win, dt);
+		player.update(win, dt);
 
 		core.beginFrame();
 
-		plane.draw(&core, texture_manager, lighting_manager, camera);
-		beech_trees.draw(&core, texture_manager, lighting_manager, camera, time);
-		enemy.draw(&core, texture_manager, lighting_manager, camera, dt);
+		plane.draw(&core, texture_manager, lighting_manager, player.camera);
+		beech_trees.draw(&core, texture_manager, lighting_manager, player.camera, time);
+		enemy.draw(&core, texture_manager, lighting_manager, player.camera, dt);
 
-		skybox.draw(&core, texture_manager, lighting_manager, camera);
+		skybox.draw(&core, texture_manager, lighting_manager, player.camera);
 
 		core.finishFrame();
 	}

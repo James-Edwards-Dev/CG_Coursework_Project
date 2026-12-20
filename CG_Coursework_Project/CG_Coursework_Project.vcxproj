@@ -146,6 +146,7 @@
     <ClCompile Include="Mesh.cpp" />
     <ClCompile Include="MeshObject.cpp" />
     <ClCompile Include="Object.cpp" />
+    <ClCompile Include="Player.cpp" />
     <ClCompile Include="PrimativeObject.cpp" />
     <ClCompile Include="PSOManager.cpp" />
     <ClCompile Include="Texture.cpp" />
@@ -165,6 +166,7 @@
     <ClInclude Include="Mesh.h" />
     <ClInclude Include="MeshObject.h" />
     <ClInclude Include="Object.h" />
+    <ClInclude Include="Player.h" />
     <ClInclude Include="PrimativeObject.h" />
     <ClInclude Include="PSOManager.h" />
     <ClInclude Include="Skybox.h" />
