@@ -5,7 +5,6 @@
 void Camera::set_location(Vec3 location)
 {
 	from = location;
-	to = from + Vec3(0, 0, 1);
 }
 
 Camera::Camera(float width, float height, Vec3 location, float fov_degrees, float n, float f)
@@ -14,39 +13,28 @@ Camera::Camera(float width, float height, Vec3 location, float fov_degrees, floa
 	this->n = n;
 	this->f = f;
 
+	look_direction = Vec3(0, 0, 1);
+	forward = Vec3(0, 0, 1);
+	right = Vec3(1, 0, 0);
+
 	set_location(location);
 
 	update_vp();
 }
 
-void Camera::update(Window& win, float dt)
+void Camera::update(Window& win)
 {
 	update_rotation(win);
-	update_location(win, dt);
-	update_vp();
-}
 
-void Camera::update_location(Window& win, float dt)
-{
-	Vec3 to_offset(
+	look_direction = Vec3(
 		cos(rotation.y) * sin(rotation.x),
 		sin(rotation.y),
 		cos(rotation.y) * cos(rotation.x));
 
-	Vec3 forward(sin(rotation.x), 0.f, cos(rotation.x));
-	Vec3 right(cos(rotation.x), 0.f, -sin(rotation.x));
+	forward = Vec3(sin(rotation.x), 0.f, cos(rotation.x));
+	right = Vec3(cos(rotation.x), 0.f, -sin(rotation.x));
 
-	Vec3 move;
-	if (win.keys['W']) { move = move + forward; }
-	if (win.keys['S']) { move = move - forward; }
-	if (win.keys['D']) { move = move - right; }
-	if (win.keys['A']) { move = move + right; }
-
-	float move_length = move.length();
-	if (move_length > 0.0f) {
-		from += move.normalize(move_length) * dt * move_speed;
-	}
-	to = from + to_offset;
+	update_vp();
 }
 
 void Camera::update_rotation(Window& win)
@@ -60,6 +48,8 @@ void Camera::update_rotation(Window& win)
 		mouse_idle_frames--;
 	}
 	rotation.y = std::clamp(rotation.y, -1.5f, 1.5f); // 1.5f is approximately 85 degrees in radians 
+
+	to = from + look_direction;
 }
 
 void Camera::update_vp()

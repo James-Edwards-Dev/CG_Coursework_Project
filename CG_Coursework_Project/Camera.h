@@ -16,7 +16,6 @@ protected:
 
 	Vec3 rotation;
 
-	float move_speed = 10.f;
 	float sensitivity = 0.001f;
 
 	// Number of frames after start before mouse input is tracked
@@ -35,19 +34,26 @@ public:
 protected:
 	float aspect;
 
+	Vec3 look_direction;
+	Vec3 forward;
+	Vec3 right;
+
 public:
 	float get_aspect() const { return aspect; }
 	float set_aspect(float width, float height) {
 		aspect = width / height;
 	}
 
+	Vec3 get_forward() const { return forward; }
+	Vec3 get_right() const { return right; }
+	Vec3 get_look_direction() const { return look_direction; }
+
 	Matrix vp;
 
 	Camera(float width, float height, Vec3 location = Vec3(0, 0, 0), float fov_degrees = 45, float n = 0.01f, float f = 1000.f);
-	void update(Window& win, float dt);
+	void update(Window& win);
 
 private:
-	void update_location(Window& win, float dt);
 	void update_rotation(Window& win);
 	void update_vp();
 };
