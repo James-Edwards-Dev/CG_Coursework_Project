@@ -1,11 +1,12 @@
 
 static const float PI = 3.14159265f;
 
-cbuffer AmbientLightBuffer : register(b0)
+// DL = Directional Light
+cbuffer LightBuffer : register(b0)
 {
-    float INTENSITY;
-    float3 COLOUR;
-    float3 DIRECTION;
+    float DL_INTENSITY;
+    float3 DL_COLOUR;
+    float3 DL_DIRECTION;
 };
 
 Texture2D tex : register(t0);
@@ -39,9 +40,9 @@ float4 PS(PS_INPUT input) : SV_Target0
     float3 mapNormal = normal_map.Sample(samplerLinear, input.TexCoords).xyz;
     mapNormal = mapNormal * 2.0 - 1.0;
     
-    float3 localLightDirection = mul(-DIRECTION, transpose(TBN));
+    float3 localLightDirection = mul(-DL_DIRECTION, transpose(TBN));
     
-    float3 diffuse = (albedo.xyz) * COLOUR * INTENSITY * dot(mapNormal, localLightDirection);
+    float3 diffuse = (albedo.xyz) * DL_COLOUR * DL_INTENSITY * dot(mapNormal, localLightDirection);
 
     return float4(diffuse, 1.0f);
 }

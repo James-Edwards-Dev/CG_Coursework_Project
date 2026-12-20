@@ -79,9 +79,9 @@ protected:
 
 	virtual void update_ps_constant_buffers(LightingManager& lighting_manager)
 	{
-		psConstantBuffers[0].update("INTENSITY", &lighting_manager.directional_light.intensity);
-		psConstantBuffers[0].update("COLOUR", &lighting_manager.directional_light.colour);
-		psConstantBuffers[0].update("DIRECTION", &lighting_manager.directional_light.direction);
+		psConstantBuffers[0].update("DL_INTENSITY", &lighting_manager.directional_light.intensity);
+		psConstantBuffers[0].update("DL_COLOUR", &lighting_manager.directional_light.colour);
+		psConstantBuffers[0].update("DL_DIRECTION", &lighting_manager.directional_light.direction);
 	}
 
 	std::string read_file(std::string filename) {
