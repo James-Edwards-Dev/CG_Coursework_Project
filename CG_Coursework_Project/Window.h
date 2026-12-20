@@ -29,9 +29,8 @@ protected:
 		mousey = y;
 	}
 
-	void processMessages();
-
 public:
+	void processMessages();
 	void move_mouse_to_centre();
 	void update();
 };

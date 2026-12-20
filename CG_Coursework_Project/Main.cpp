@@ -88,12 +88,26 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		time += dt;
 
 		win.update();
+		if (win.keys['3']) {
+			win.mouse_locked = false;
+			ShowCursor(true);
+			bool paused = true;
+			while (paused) {
+				win.processMessages();
+				if (win.keys['4']) {
+					win.mouse_locked = true;
+					ShowCursor(false);
+					paused = false;
+				}
+				if (win.keys[VK_ESCAPE]) break;
+			}
+		}
 		if (win.keys[VK_ESCAPE]) break;
-		if (win.keys['1']) {
+		else if (win.keys['1']) {
 			win.mouse_locked = false;
 			ShowCursor(true);
 		}
-		if (win.keys['2']) {
+		else if (win.keys['2']) {
 			win.mouse_locked = true;
 			ShowCursor(false);
 		}
