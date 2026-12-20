@@ -55,7 +55,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 
 	Player player(WIDTH, HEIGHT, Vec3(0, 0, -10.f));
 	
-	Plane plane(&core, texture_manager, "./Models/Textures/Textures1_alb.png");
+	Plane plane(&core, texture_manager, "./Models/Textures/Grass_Base_Colour2K.jpg", "./Models/Textures/Grass_Normal2K.png");
 	plane.world = Matrix::scaling(Vec3(15.f, 1.f, 15.f));
 
 	AnimatedMeshObject enemy(&core, texture_manager, "./Models/Soldier2.gem", "idle");

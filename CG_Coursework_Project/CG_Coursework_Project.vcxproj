@@ -204,6 +204,10 @@
     <Image Include="Models\Textures\Blue_Base_color_rmax.png" />
     <Image Include="Models\Textures\Cubemap_Sky_16-512x512.png" />
     <Image Include="Models\Textures\flat_nh.jpg" />
+    <Image Include="Models\Textures\Grass_Base_Colour1K.jpg" />
+    <Image Include="Models\Textures\Grass_Base_Colour2K.jpg" />
+    <Image Include="Models\Textures\Grass_Normal1K.png" />
+    <Image Include="Models\Textures\Grass_Normal2K.png" />
     <Image Include="Models\Textures\Green_Base_color_alb.png" />
     <Image Include="Models\Textures\Green_Base_color_nh.png" />
     <Image Include="Models\Textures\Green_Base_color_rmax.png" />
