@@ -2,8 +2,12 @@
 static const float PI = 3.14159265f;
 
 // DL = Directional Light
+// AL = Ambient Light
 cbuffer LightBuffer : register(b0)
 {
+    float AL_INTENSITY;
+    float3 AL_COLOUR;
+    
     float DL_INTENSITY;
     float3 DL_COLOUR;
     float3 DL_DIRECTION;
@@ -42,7 +46,8 @@ float4 PS(PS_INPUT input) : SV_Target0
     
     float3 localLightDirection = mul(-DL_DIRECTION, transpose(TBN));
     
-    float3 diffuse = (albedo.xyz) * DL_COLOUR * DL_INTENSITY * dot(mapNormal, localLightDirection);
+    float3 ambient = albedo.xyz * AL_COLOUR * AL_INTENSITY;
+    float3 diffuse = (albedo.xyz) * DL_COLOUR * DL_INTENSITY * saturate(dot(mapNormal, localLightDirection));
 
-    return float4(diffuse, 1.0f);
+    return float4(ambient + diffuse, 1.0f);
 }

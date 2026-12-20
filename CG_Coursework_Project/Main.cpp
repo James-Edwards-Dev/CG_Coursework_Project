@@ -34,13 +34,17 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 {
 	TextureManager texture_manager;
 
+	Ambient_Light ambient_light;
+	ambient_light.intensity = 0.05f;
+	ambient_light.colour = Vec3(0.9f, 0.9f, 1.0f);
+
 	Directional_Light directional_light;
-	directional_light.intensity = 1.5f;
-	directional_light.colour = Vec3(1, 1, 1);
+	directional_light.intensity = 1.0f;
+	directional_light.colour = Vec3(1.f, 0.9f, 0.85f);
 	directional_light.direction = Vec3(0.5f, -1.0f, 0.5);
 
 	LightingManager lighting_manager;
-	lighting_manager.init(directional_light);
+	lighting_manager.init(ambient_light, directional_light);
 
 	float WIDTH = 1024;
 	float HEIGHT = 1024;

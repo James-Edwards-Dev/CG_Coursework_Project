@@ -79,6 +79,9 @@ protected:
 
 	virtual void update_ps_constant_buffers(LightingManager& lighting_manager)
 	{
+		psConstantBuffers[0].update("AL_INTENSITY", &lighting_manager.ambient_light.intensity);
+		psConstantBuffers[0].update("AL_COLOUR", &lighting_manager.ambient_light.colour);
+
 		psConstantBuffers[0].update("DL_INTENSITY", &lighting_manager.directional_light.intensity);
 		psConstantBuffers[0].update("DL_COLOUR", &lighting_manager.directional_light.colour);
 		psConstantBuffers[0].update("DL_DIRECTION", &lighting_manager.directional_light.direction);
