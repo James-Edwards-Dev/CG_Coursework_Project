@@ -57,6 +57,7 @@ Core::Core(HWND hwnd, int width, int height)
 	scDesc.SampleDesc.Quality = 0;
 	scDesc.BufferCount = 2;
 	scDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
+	scDesc.Flags = DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING;
 
 	// Creating the SwapChain
 	IDXGISwapChain1* swapChain1;
@@ -295,7 +296,7 @@ void Core::finishFrame()
 		D3D12_RESOURCE_STATE_PRESENT, getCommandList());
 	runCommandList();
 	graphicsQueueFence[frameIndex].signal(graphicsQueue);
-	swapchain->Present(1, 0);
+	swapchain->Present(0, DXGI_PRESENT_ALLOW_TEARING); 
 }
 
 void Core::uploadResource(ID3D12Resource* dstResource, const void* data, unsigned int size, D3D12_RESOURCE_STATES targetState, D3D12_PLACED_SUBRESOURCE_FOOTPRINT* texFootprint)
