@@ -57,14 +57,14 @@ public:
 			(v.x * m[12] + v.y * m[13] + v.z * m[14] + v.w * m[15]));
 	}
 
-	Vec3 mulPoint(const Vec3& v)
+	Vec3 mulPoint(const Vec3& v) const
 	{
 		Vec3 v1 = Vec3(
 			(v.x * m[0] + v.y * m[1] + v.z * m[2]) + m[3],
 			(v.x * m[4] + v.y * m[5] + v.z * m[6]) + m[7],
 			(v.x * m[8] + v.y * m[9] + v.z * m[10]) + m[11]);
 	}
-	Vec3 mulVec(const Vec3& v)
+	Vec3 mulVec(const Vec3& v) const
 	{
 		return Vec3(
 			(v.x * m[0] + v.y * m[1] + v.z * m[2]),
@@ -138,7 +138,7 @@ public:
 		matrix.a[1][1] = cos_angle;
 		return matrix;
 	}
-	Matrix projection_matrix(float aspect, float fov, float n, float f) const {
+	static Matrix projection_matrix(float aspect, float fov, float n, float f) {
 		Matrix p;
 		p.a[0][0] = 1 / (aspect * tan(fov / 2));
 		p.a[1][1] = 1 / tan(fov / 2);
@@ -148,8 +148,7 @@ public:
 		p.a[3][3] = 0;
 		return p;
 	}
-
-	Matrix look_at_matrix(const Vec3& from, const Vec3& to, const Vec3& up) const {
+	static Matrix look_at_matrix(const Vec3& from, const Vec3& to, const Vec3& up) {
 		Vec3 direction = (to - from).normalize();
 		Vec3 right = cross(up, direction).normalize();
 		Vec3 corected_up = cross(direction, right);

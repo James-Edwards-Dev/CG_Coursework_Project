@@ -54,7 +54,7 @@ void Camera::update_rotation(Window& win)
 
 void Camera::update_vp()
 {
-	Matrix v = Matrix().look_at_matrix(from, to, up);
-	Matrix proj = Matrix().projection_matrix(aspect, fov, n, f);
+	Matrix v = Matrix::look_at_matrix(from, to, up);
+	Matrix proj = Matrix::projection_matrix(aspect, fov, n, f);
 	vp = proj * v;
 }
