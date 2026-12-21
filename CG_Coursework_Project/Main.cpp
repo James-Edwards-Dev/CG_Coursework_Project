@@ -26,6 +26,7 @@
 #include "MeshObject.h"
 #include "Skybox.h"
 #include "Player.h"
+#include "Enemy.h"
 
 extern "C" {
 	_declspec (dllexport) DWORD NvOptimusEnablement = 0x00000001;
@@ -36,7 +37,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 	TextureManager texture_manager;
 
 	Ambient_Light ambient_light;
-	ambient_light.intensity = 0.05f;
+	ambient_light.intensity = 0.04f;
 	ambient_light.colour = Vec3(0.9f, 0.9f, 1.0f);
 
 	Directional_Light directional_light;
@@ -54,20 +55,40 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 
 	Core core(win.hwnd, win.width, win.height);
 
-	Player player(WIDTH, HEIGHT, Vec3(0, 0, -10.f));
+	Player player(WIDTH, HEIGHT, Vec3(0, 0, -15.f));
 	
 	Plane plane(&core, texture_manager, "./Models/Textures/Grass_Base_Colour2K.jpg", "./Models/Textures/Grass_Normal2K.png");
 	plane.world = Matrix::scaling(Vec3(15.f, 1.f, 15.f));
 
-	AnimatedMeshObject enemy(&core, texture_manager, "./Models/Soldier2.gem", "idle");
-	enemy.world = Matrix::rotation_y(2 * M_PI / 3) * Matrix::translation(Vec3(0.f, 0.7f, 0.f)) * Matrix::scaling(0.007f);
+	Cube cube(&core, texture_manager, "./Models/Textures/T_Brick_04_C.png", "./Models/Textures/T_Brick_04_N.png");
+	cube.world = Matrix::translation(Vec3(10.f, 1.f, -7.5f));
 
-	// Creating Instances for tree's
+	Sphere sphere(16, 32, 1.f, &core, texture_manager, "./Models/Textures/T_Ceramic_Tiles_Hexagonal_01_C.png", "./Models/Textures/T_Ceramic_Tiles_Hexagonal_01_N.png");
+	sphere.world = Matrix::translation(Vec3(10.f, 1.f, -5.f));
+
+	Enemy enemy_1(&core, texture_manager);
+	enemy_1.location = Vec3(-5.f, 0.7f, 5.f);
+	Enemy enemy_2(&core, texture_manager);
+	enemy_2.location = Vec3(-8.f, 0.7f, 5.f);
+
+	AnimatedMeshObject trex(&core, texture_manager, "Models/TRex.gem");
+	trex.world = Matrix::scaling(0.005f);
+
+	StaticMeshObject containers(&core, texture_manager, "Models/Containers.gem");
+	containers.world = Matrix::translation(Vec3(10.f, 0.f, 0.f)) * Matrix::rotation_y(10.f) * Matrix::scaling(0.005f);
+
+	// Creating Tree Instances
 	std::vector<INSTANCE> tree_instances;
 	INSTANCE instance;
-	instance.w = Matrix::translation(Vec3(5.f, 0, 0.f)) * Matrix::scaling(0.005f);
+	instance.w = Matrix::translation(Vec3(-10.f, 0, -3.f)) * Matrix::scaling(0.005f);
 	tree_instances.push_back(instance);
 	instance.w = Matrix::translation(Vec3(2.5f, 0, 2.0f)) * Matrix::scaling(0.006f);
+	tree_instances.push_back(instance);
+	instance.w = Matrix::translation(Vec3(-7.f, 0, -5.0f)) * Matrix::scaling(0.004f);
+	tree_instances.push_back(instance);
+	instance.w = Matrix::translation(Vec3(6.f, 0, 4.0f)) * Matrix::scaling(0.005f);
+	tree_instances.push_back(instance);
+	instance.w = Matrix::translation(Vec3(-7.f, 0, 4.5f)) * Matrix::scaling(0.006f);
 	tree_instances.push_back(instance);
 
 	InstancedFoliage beech_trees(&core, texture_manager, "./Models/beech.gem", tree_instances);
@@ -143,7 +164,10 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		}
 
 		player.update(win, dt);
+		enemy_1.update(player.location);
+		enemy_2.update(player.location);
 
+		auto draw_start = std::chrono::high_resolution_clock::now();
 		core.beginFrame();
 
 		//// This commented out code is for testing tree instancing
@@ -157,9 +181,13 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, PSTR lpCmdLine, int nC
 		//}
 
 		plane.draw(&core, texture_manager, lighting_manager, player.camera);
+		cube.draw(&core, texture_manager, lighting_manager, player.camera);
+		sphere.draw(&core, texture_manager, lighting_manager, player.camera);
+		containers.draw(&core, texture_manager, lighting_manager, player.camera);
+		enemy_1.mesh_object.draw(&core, texture_manager, lighting_manager, player.camera, dt);
+		enemy_2.mesh_object.draw(&core, texture_manager, lighting_manager, player.camera, dt);
 		beech_trees.draw(&core, texture_manager, lighting_manager, player.camera, time);
-		enemy.draw(&core, texture_manager, lighting_manager, player.camera, dt);
-
+		trex.draw(&core, texture_manager, lighting_manager, player.camera, dt);
 		skybox.draw(&core, texture_manager, lighting_manager, player.camera);
 
 		core.finishFrame();
