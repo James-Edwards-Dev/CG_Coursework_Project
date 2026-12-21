@@ -36,13 +36,15 @@ float4 PS(PS_INPUT input) : SV_Target0
     
     float3x3 TBN = float3x3(tangent, binormal, normal);
     
+    float3 localLightDirection = mul(DL_DIRECTION, transpose(TBN));
+    
     float3 mapNormal = normal_map.Sample(samplerLinear, input.TexCoords).xyz;
     mapNormal = mapNormal * 2.0 - 1.0;
     
-    float3 localLightDirection = mul(-DL_DIRECTION, transpose(TBN));
+    float3 mapNormalDotDirection = saturate(dot(-mapNormal, localLightDirection));
     
     float3 ambient = albedo.xyz * AL_COLOUR * AL_INTENSITY;
-    float3 diffuse = (albedo.xyz) * DL_COLOUR * DL_INTENSITY * saturate(dot(mapNormal, localLightDirection));
+    float3 diffuse = (albedo.xyz) * DL_COLOUR * DL_INTENSITY * mapNormalDotDirection;
 
     return float4(ambient + diffuse, 1.0f);
 }
