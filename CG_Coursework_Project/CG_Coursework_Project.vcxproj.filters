@@ -128,6 +128,9 @@
     <ClInclude Include="Collision.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Enemy.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="PixelShader.hlsl">
@@ -271,6 +274,30 @@
       <Filter>Textures</Filter>
     </Image>
     <Image Include="Models\Textures\MaleDuty_11_OBJ_Serious_Packed0_Diffuse_rmax.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\Grass_Base_Colour1K.jpg">
+      <Filter>Models</Filter>
+    </Image>
+    <Image Include="Models\Textures\Grass_Base_Colour2K.jpg">
+      <Filter>Models</Filter>
+    </Image>
+    <Image Include="Models\Textures\Grass_Normal1K.png">
+      <Filter>Models</Filter>
+    </Image>
+    <Image Include="Models\Textures\Grass_Normal2K.png">
+      <Filter>Models</Filter>
+    </Image>
+    <Image Include="Models\Textures\T_Brick_04_N.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\T_Brick_04_C.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\T_Ceramic_Tiles_Hexagonal_01_N.png">
+      <Filter>Textures</Filter>
+    </Image>
+    <Image Include="Models\Textures\T_Ceramic_Tiles_Hexagonal_01_C.png">
       <Filter>Textures</Filter>
     </Image>
   </ItemGroup>

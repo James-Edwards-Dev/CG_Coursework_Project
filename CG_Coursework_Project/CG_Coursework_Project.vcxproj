@@ -231,6 +231,10 @@
     <Image Include="Models\Textures\Textures1_alb.png" />
     <Image Include="Models\Textures\Textures1_nh.png" />
     <Image Include="Models\Textures\Textures1_rmax.png" />
+    <Image Include="Models\Textures\T_Brick_04_C.png" />
+    <Image Include="Models\Textures\T_Brick_04_N.png" />
+    <Image Include="Models\Textures\T_Ceramic_Tiles_Hexagonal_01_C.png" />
+    <Image Include="Models\Textures\T_Ceramic_Tiles_Hexagonal_01_N.png" />
     <Image Include="Models\Textures\White_Base_color_alb.png" />
     <Image Include="Models\Textures\White_Base_color_nh.png" />
     <Image Include="Models\Textures\White_Base_color_rmax.png" />
