@@ -99,6 +99,13 @@ public:
 		return Vec3(-v[0], -v[1], -v[2]);
 	}
 
+	float distance_square(const Vec3& other) const {
+		return (x - other.x) * (x - other.x) + (y - other.y) * (y - other.y) + (z - other.z) * (z - other.z);
+	}
+	float distance(const Vec3& other) const {
+		return sqrt(distance_square(other));
+	}
+
 	float length_sqaure() const {
 		return (x * x) + (y * y) + (z * z);
 	}

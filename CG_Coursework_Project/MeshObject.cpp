@@ -101,6 +101,8 @@ void AnimatedMeshObject::draw(Core* core, const TextureManager& texture_manager,
 void AnimatedMeshObject::change_animation(std::string animation_name)
 {
 	assert(animation.animations.contains(animation_name));
+
+	if (selected_animation_name == animation_name) return;
 	selected_animation_name = animation_name;
 }
 
