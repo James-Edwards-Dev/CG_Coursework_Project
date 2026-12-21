@@ -55,6 +55,7 @@ public:
 
 private:
 	void update_rotation(Window& win);
+public:
 	void update_vp();
 };
 
